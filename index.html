@@ -48,17 +48,30 @@
         .campo-no { background-color: #fff7ed; border-left: 4px solid #f97316; }
         .campo-ns { background-color: #f9fafb; border-left: 4px solid #9ca3af; }
 
-        /* Bloque de determinantes */
+        /* Bloque de determinantes — ficha física */
         .bloque-header { background: linear-gradient(135deg, #047857 0%, #065f46 100%); color: white; padding: 1rem 1.5rem; border-radius: 8px 8px 0 0; }
-        .determinante-row { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #f3f4f6; transition: background 0.15s; }
-        .determinante-row:hover { background: #f9fafb; }
-        .det-code { font-family: monospace; font-weight: 700; color: #047857; font-size: 0.85rem; min-width: 70px; }
-        .det-label { font-size: 0.9rem; color: #374151; }
-        .det-toggle { display: flex; gap: 4px; }
-        .det-toggle button { padding: 4px 10px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.15s; background: white; color: #6b7280; }
-        .det-toggle button.active-si { background: #22c55e; color: white; border-color: #22c55e; }
-        .det-toggle button.active-no { background: #ef4444; color: white; border-color: #ef4444; }
-        .det-toggle button.active-ns { background: #9ca3af; color: white; border-color: #9ca3af; }
+
+        /* Determinante tipo ficha: código + pregunta arriba, opciones abajo en fila */
+        .det-card { border-bottom: 1px solid #e5e7eb; padding: 0.85rem 1.1rem; transition: background 0.12s; }
+        .det-card:last-child { border-bottom: none; }
+        .det-card:hover { background: #f9fafb; }
+        .det-card.respondido { background: #f0fdf4; border-left: 3px solid #22c55e; }
+        .det-card-top { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.4rem; }
+        .det-code { font-family: 'IBM Plex Sans', monospace; font-weight: 700; color: #047857; font-size: 0.78rem; white-space: nowrap; background: #dcfce7; padding: 1px 7px; border-radius: 4px; }
+        .det-pregunta { font-size: 0.82rem; font-weight: 600; color: #1f2937; }
+        .det-desc { font-size: 0.74rem; color: #6b7280; margin-bottom: 0.5rem; font-style: italic; }
+
+        /* Opciones horizontales con radio/checkbox */
+        .det-opciones { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+        .det-opcion { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; padding: 3px 10px 3px 6px; border-radius: 20px; border: 1.5px solid #d1d5db; background: white; transition: all 0.13s; user-select: none; }
+        .det-opcion:hover { border-color: #047857; background: #f0fdf4; }
+        .det-opcion.seleccionado { border-color: #047857; background: #047857; color: white; }
+        .det-opcion.seleccionado .det-circulo { background: white; border-color: white; }
+        .det-circulo { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #9ca3af; background: white; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.13s; }
+        .det-circulo.check { border-radius: 3px; }
+        .det-circulo-inner { width: 5px; height: 5px; border-radius: 50%; background: #047857; display: none; }
+        .det-opcion.seleccionado .det-circulo-inner { display: block; background: #047857; }
+        .det-opcion-label { font-size: 0.75rem; font-weight: 500; line-height: 1.2; }
 
         /* Campos derivados */
         .derivados-panel { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-top: 1.5rem; }
@@ -246,38 +259,38 @@
 
             <!-- Panel formulario scrolleable -->
             <div>
-                <!-- BLOQUE B1: DECLARACIONES TEXTUALES -->
+                <!-- BLOQUE B1 -->
                 <div class="card" style="padding:0; overflow:hidden; margin-bottom:1.5rem;">
                     <div class="bloque-header">
-                        <h3 class="font-bold text-lg">B1 · Declaraciones y textos en la pieza</h3>
-                        <p class="text-xs opacity-80 mt-0.5">Determinantes D01–D08 · Presencia de contenido verbal</p>
+                        <h3 class="font-bold text-lg">B1 · Caracterización formal del anuncio</h3>
+                        <p class="text-xs opacity-80 mt-0.5">D01–D08 · Composición, escena y recursos visuales básicos</p>
                     </div>
                     <div id="bloque-B1"></div>
                 </div>
 
-                <!-- BLOQUE B2: ELEMENTOS VISUALES -->
+                <!-- BLOQUE B2 -->
                 <div class="card" style="padding:0; overflow:hidden; margin-bottom:1.5rem;">
                     <div class="bloque-header">
-                        <h3 class="font-bold text-lg">B2 · Elementos visuales y composición</h3>
-                        <p class="text-xs opacity-80 mt-0.5">Determinantes D09–D17 · Gramática del diseño visual</p>
+                        <h3 class="font-bold text-lg">B2 · Construcción narrativa y perceptual</h3>
+                        <p class="text-xs opacity-80 mt-0.5">D01–D07 · Situación, atributos, entorno y referentes de autoridad</p>
                     </div>
                     <div id="bloque-B2"></div>
                 </div>
 
-                <!-- BLOQUE B3: CONTEXTO Y SUSTENTO -->
+                <!-- BLOQUE B3 -->
                 <div class="card" style="padding:0; overflow:hidden; margin-bottom:1.5rem;">
                     <div class="bloque-header">
-                        <h3 class="font-bold text-lg">B3 · Contexto, sustento y verificabilidad</h3>
-                        <p class="text-xs opacity-80 mt-0.5">Determinantes D18–D26 · Verificabilidad de alegaciones</p>
+                        <h3 class="font-bold text-lg">B3 · Semántica y retórica visual</h3>
+                        <p class="text-xs opacity-80 mt-0.5">D01–D09 · Motivos naturales, iconografía y función atributiva</p>
                     </div>
                     <div id="bloque-B3"></div>
                 </div>
 
-                <!-- BLOQUE B4: DIMENSIÓN DISCURSIVA -->
+                <!-- BLOQUE B4 -->
                 <div class="card" style="padding:0; overflow:hidden; margin-bottom:1.5rem;">
                     <div class="bloque-header">
-                        <h3 class="font-bold text-lg">B4 · Dimensión discursiva y omisiones</h3>
-                        <p class="text-xs opacity-80 mt-0.5">Determinantes D27–D33 · Incompletitudes y contexto</p>
+                        <h3 class="font-bold text-lg">B4 · Declaración ambiental y alcance</h3>
+                        <p class="text-xs opacity-80 mt-0.5">D01–D16 · Tipo de alegación, sustento, fuente y omisiones</p>
                     </div>
                     <div id="bloque-B4"></div>
                 </div>
@@ -436,67 +449,281 @@ let radarChart = null;
 let pieChart = null;
 let modoActivo = null; // 'auto' | 'manual'
 
-// Estado de los 33 determinantes
-const estadoDeterminantes = {};
+// Estado legacy (ya no se usa, reservado por compatibilidad)
+// const estadoDeterminantes = {};
 
 // ═══════════════════════════════════════════════════════════════
-// DEFINICIÓN DE LOS 33 DETERMINANTES (B1–B4)
+// DEFINICIÓN DE LOS DETERMINANTES — FICHA FÍSICA
+// Tipos: 'unica' | 'multiple'
+// Para 'unica': opciones: [...]  → solo se puede seleccionar una
+// Para 'multiple': opciones: [...] → se pueden marcar varias con X
 // ═══════════════════════════════════════════════════════════════
-const DETERMINANTES = {
-    B1: {
-        titulo: 'B1',
-        items: [
-            { id: 'D01', label: 'Presencia de texto verbal en la pieza', desc: 'Existencia de cualquier elemento verbal: titular, copy, slogan, cuerpo de texto' },
-            { id: 'D02', label: 'Alegación ambiental explícita', desc: 'Afirmación verbal directa sobre beneficio ambiental (p.ej. "cero emisiones", "ecológico", "sostenible")' },
-            { id: 'D03', label: 'Alegación ambiental cuantificada', desc: 'La alegación incluye cifras, porcentajes o métricas verificables de desempeño ambiental' },
-            { id: 'D04', label: 'Fuente o sustento declarado en pieza', desc: 'La pieza indica la fuente, estándar, certificación o método que respalda la alegación' },
-            { id: 'D05', label: 'Referencia a normativa o certificación', desc: 'Mención de leyes, estándares ISO, certificaciones WLTP, GHG Protocol, EPA, Ley 1964/2019, etc.' },
-            { id: 'D06', label: 'Slogan o frase con connotación ambiental', desc: 'Expresión que asocia el producto/marca con valores de sostenibilidad, aunque no sea una alegación directa' },
-            { id: 'D07', label: 'Información técnica verificable', desc: 'Datos de autonomía, potencia, tiempo de carga, capacidad de batería, etc., con o sin fuente declarada' },
-            { id: 'D08', label: 'Instrucción de acción al consumidor ligada al medio ambiente', desc: 'Llamados a "unirse al cambio", "cuidar el planeta", o similares que implican co-responsabilidad ambiental' },
-        ]
-    },
-    B2: {
-        titulo: 'B2',
-        items: [
-            { id: 'D09', label: 'Presencia de iconografía ambiental', desc: 'Hojas, gotas, árboles, animales, símbolos de reciclaje, energía solar, viento, etc.' },
-            { id: 'D10', label: 'Uso de paleta cromática fría o verde', desc: 'Predominio de azules, verdes, turquesas asociados semiológicamente a naturaleza o limpieza' },
-            { id: 'D11', label: 'Entorno natural como escenografía principal', desc: 'El vehículo se fotografía en paisaje natural (montaña, costa, vegetación, parque) como contexto dominante' },
-            { id: 'D12', label: 'Integración visual producto-naturaleza', desc: 'Fusión compositiva entre el vehículo y elementos naturales (hojas emergiendo del auto, vegetación integrada)' },
-            { id: 'D13', label: 'Saliencia compositiva de elementos ambientales', desc: 'Los elementos ambientales son punto focal o tienen jerarquía visual destacada en la composición' },
-            { id: 'D14', label: 'Representación de acción de movilidad limpia', desc: 'Imagen de carga eléctrica, conducción sin humos, o proceso explícito de movilidad de bajas emisiones' },
-            { id: 'D15', label: 'Metáforas visuales de pureza o limpieza', desc: 'Vapor blanco, luz, transparencia, agua cristalina usados para sugerir limpieza ambiental del producto' },
-            { id: 'D16', label: 'Tipografía o diseño con estética "eco"', desc: 'Uso de tipografías orgánicas, manuscritas o diseño minimalista con connotación ambiental deliberada' },
-            { id: 'D17', label: 'Ausencia de elementos de contaminación', desc: 'Escena construida que elimina deliberadamente humos, cables, infraestructura industrial o contaminación' },
-        ]
-    },
-    B3: {
-        titulo: 'B3',
-        items: [
-            { id: 'D18', label: 'La alegación es verificable externamente', desc: 'Existe un mecanismo conocido para corroborar la afirmación más allá de la pieza (certificado, laboratorio, registro)' },
-            { id: 'D19', label: 'La pieza proporciona acceso al sustento', desc: 'QR, URL, teléfono, pie de página o referencia que lleva al usuario a la fuente de verificación' },
-            { id: 'D20', label: 'Coherencia entre alegación y producto', desc: 'Lo que se afirma ambientalmente es congruente con las características conocidas del tipo de producto' },
-            { id: 'D21', label: 'Alcance de la alegación claramente delimitado', desc: 'La alegación especifica si aplica al uso, fabricación, ciclo de vida, transporte u otro ámbito del impacto' },
-            { id: 'D22', label: 'Presencia de cherry-picking', desc: 'Se presentan selectivamente los datos más favorables omitiendo información relevante del impacto total' },
-            { id: 'D23', label: 'Ambigüedad en la alegación ambiental', desc: 'La afirmación es vaga, aspiracional o de difícil delimitación sin que el contexto la clarifique' },
-            { id: 'D24', label: 'Comparación implícita con combustión interna', desc: 'La alegación se sustenta en la comparación implícita con vehículos de combustión, sin indicar las bases de comparación' },
-            { id: 'D25', label: 'Uso de fecha de publicación visible', desc: 'La pieza incluye fecha que permite contextualizar la alegación en el marco regulatorio vigente' },
-            { id: 'D26', label: 'Declaración sin sustento identificado en pieza', desc: 'Alegación ambiental presente pero sin fuente, estándar ni método declarado en la propia pieza' },
-        ]
-    },
-    B4: {
-        titulo: 'B4',
-        items: [
-            { id: 'D27', label: 'Omisión: extracción de minerales críticos', desc: 'La pieza no menciona litio, cobalto, níquel ni su origen, siendo información relevante para contextualizar la alegación' },
-            { id: 'D28', label: 'Omisión: huella de carbono en fabricación', desc: 'No se informa sobre emisiones de GEI generadas durante la producción del vehículo o sus baterías' },
-            { id: 'D29', label: 'Omisión: reciclabilidad del vehículo o batería', desc: 'Ausencia de información sobre gestión de fin de vida útil de la batería o componentes del vehículo' },
-            { id: 'D30', label: 'Omisión: dependencia energética de la red', desc: 'No se aborda la fuente de energía de la red eléctrica que alimenta el vehículo en el contexto de uso declarado' },
-            { id: 'D31', label: 'Omisión: infraestructura de carga', desc: 'No se contextualiza la disponibilidad real de puntos de carga en el territorio donde se publicita' },
-            { id: 'D32', label: 'Discurso de estatus social dominante', desc: 'La pieza construye principalmente una imagen aspiracional/de estatus sobre el mensaje ambiental' },
-            { id: 'D33', label: 'Discurso de libertad de movimiento dominante', desc: 'La narrativa de libertad, aventura o movilidad ilimitada supera o subordina el mensaje ambiental' },
-        ]
-    }
-};
+const BLOQUES_FICHA = [
+  {
+    id: 'B1', titulo: 'B1 · Caracterización formal del anuncio',
+    subtitulo: 'Registre lo que observa en la pieza — composición, escena y recursos visuales básicos',
+    determinantes: [
+      {
+        id: 'B1-D01', tipo: 'unica',
+        pregunta: '¿Cómo aparece representado el vehículo?',
+        desc: 'Representación del vehículo',
+        opciones: ['Completo','Parcial','Ausente']
+      },
+      {
+        id: 'B1-D02', tipo: 'unica',
+        pregunta: '¿En qué escenario o entorno aparece el vehículo?',
+        desc: 'Entorno o background',
+        opciones: ['Natural','Urbano','Estudio','Mixto','Otro']
+      },
+      {
+        id: 'B1-D03', tipo: 'multiple',
+        pregunta: '¿Qué elementos acompañan al vehículo en la escena?',
+        desc: 'Actores — marque todas las que apliquen. Si no hay ninguno, marque «Ninguno».',
+        opciones: ['Personas','Animales','Objetos técnicos','Vegetación','Ninguno']
+      },
+      {
+        id: 'B1-D04', tipo: 'unica',
+        pregunta: '¿En qué zona de la imagen se ubica principalmente el vehículo?',
+        desc: 'Posición composicional',
+        opciones: ['Centro','Superior','Inferior','Izquierda','Derecha','Varias posiciones','No aplica']
+      },
+      {
+        id: 'B1-D05', tipo: 'unica',
+        pregunta: '¿Qué elemento adquiere mayor prominencia dentro de la composición?',
+        desc: 'Saliencia visual',
+        opciones: ['Vehículo','Paisaje','Persona','Texto','Símbolo','Otro']
+      },
+      {
+        id: 'B1-D06', tipo: 'unica',
+        pregunta: '¿Mediante qué recurso visual se presenta la escena?',
+        desc: 'Modalidad de representación',
+        opciones: ['Fotografía','Fotomontaje','Ilustración','Render','Mixta']
+      },
+      {
+        id: 'B1-D07', tipo: 'unica',
+        pregunta: '¿Qué temperatura cromática predomina en la pieza?',
+        desc: 'Cromatismo',
+        opciones: ['Fría','Cálida','Neutra','Mixta']
+      },
+      {
+        id: 'B1-D08', tipo: 'unica',
+        pregunta: '¿Qué relación de mirada establecen los participantes humanos con el observador?',
+        desc: 'Contacto visual',
+        opciones: ['Mirada directa','Mirada indirecta','Sin participantes humanos']
+      }
+    ]
+  },
+  {
+    id: 'B2', titulo: 'B2 · Construcción narrativa y perceptual',
+    subtitulo: 'Registre la situación representada, los atributos asociados y el modo en que el entorno apoya el mensaje',
+    determinantes: [
+      {
+        id: 'B2-D01', tipo: 'unica',
+        pregunta: '¿Qué actividad o situación representa el anuncio?',
+        desc: 'Situación narrativa',
+        opciones: ['Exhibición','Conducción','Aventura','Actividad familiar','Actividad ambiental','Otra']
+      },
+      {
+        id: 'B2-D02', tipo: 'multiple',
+        pregunta: '¿Qué atributos se asocian con el producto? Marque todos los presentes.',
+        desc: 'Relación vehículo–espectador · selección múltiple',
+        opciones: ['Posicionamiento social','Aventura','Tecnología','Pertenencia','Confort','Prestigio','Contacto con naturaleza','Disfrute familiar','Ninguna identificable']
+      },
+      {
+        id: 'B2-D03', tipo: 'multiple',
+        pregunta: '¿Qué situaciones deseables presenta el anuncio? Marque todas las presentes.',
+        desc: 'Experiencia representada · selección múltiple',
+        opciones: ['Idealizado','Cotidiano','Abstracto','Técnico']
+      },
+      {
+        id: 'B2-D04', tipo: 'unica',
+        pregunta: '¿Cómo aparece construido el entorno en relación con el mensaje ambiental?',
+        desc: 'Tratamiento del entorno',
+        opciones: ['Idealizado','Cotidiano','Abstracto','Técnico']
+      },
+      {
+        id: 'B2-D05', tipo: 'unica',
+        pregunta: '¿En qué apoya la pieza su afirmación ambiental?',
+        desc: 'Posible apelación al efecto halo',
+        opciones: ['No hay afirmación ambiental','Un solo rasgo, extendido a todo el producto','Un solo rasgo, acotado a lo que cubre','Varios rasgos']
+      },
+      {
+        id: 'B2-D06', tipo: 'unica',
+        pregunta: '¿La pieza establece una asociación entre electrificación y sostenibilidad?',
+        desc: 'Posible apelación al sesgo de confirmación',
+        opciones: ['Explícita','Implícita','No identificable','No establece relación']
+      },
+      {
+        id: 'B2-D07', tipo: 'multiple',
+        pregunta: '¿Qué referentes de autoridad incorpora la pieza?',
+        desc: 'Referentes de autoridad · selección múltiple. Si no hay ninguno, marque «Ninguno».',
+        opciones: ['Certificación','Institución','Referencia normativa','Aval de un experto','Ninguno']
+      }
+    ]
+  },
+  {
+    id: 'B3', titulo: 'B3 · Semántica y retórica visual',
+    subtitulo: 'Registre los motivos naturales, iconografía ambiental y la función que cumplen en la pieza',
+    determinantes: [
+      {
+        id: 'B3-D01', tipo: 'multiple',
+        pregunta: '¿Qué elementos naturales aparecen representados? Marque todos los presentes.',
+        desc: 'Motivos naturales · selección múltiple. Si no hay ninguno, marque «Ninguno».',
+        opciones: ['Vegetación','Bosque','Agua','Fauna','Montaña','Cielo','Ninguno']
+      },
+      {
+        id: 'B3-D02', tipo: 'multiple',
+        pregunta: '¿Qué signos gráficos de carácter ambiental aparecen?',
+        desc: 'Iconografía ambiental · selección múltiple. Si no hay ninguno, marque «Ninguno».',
+        opciones: ['Hojas','Gotas','Símbolos ecológicos','Otro','Ninguno']
+      },
+      {
+        id: 'B3-D03', tipo: 'unica',
+        pregunta: '¿Qué alcance ambiental invoca la pieza?',
+        desc: 'Alcance invocado',
+        opciones: ['Producto','Empresa','Ambas','Indeterminado']
+      },
+      {
+        id: 'B3-D04', tipo: 'unica',
+        pregunta: '¿Cómo funciona la iconografía ambiental respecto al mensaje del producto?',
+        desc: 'Función de la iconografía ambiental',
+        opciones: ['Refuerza','Precisa','Contradice','Sin texto','No identificable']
+      },
+      {
+        id: 'B3-D05', tipo: 'unica',
+        pregunta: '¿Qué recurso retórico predomina en la construcción visual del mensaje ambiental?',
+        desc: 'Recurso retórico visual',
+        opciones: ['Metáfora','Sinécdoque','Metonimia','Hipérbole','No identificable']
+      },
+      {
+        id: 'B3-D06', tipo: 'unica',
+        pregunta: '¿Cómo se relaciona espacialmente el producto con los elementos naturales?',
+        desc: 'Relación espacial producto–naturaleza',
+        opciones: ['Integrado','Próximo','Separado','Sin elementos naturales']
+      },
+      {
+        id: 'B3-D07', tipo: 'unica',
+        pregunta: '¿Cuál es la función atributiva de los motivos naturales respecto al producto o marca?',
+        desc: 'Función atributiva (FA)',
+        opciones: ['Escenario contextual','Atributo asociado al producto o la marca','Ambas funciones','No identificable']
+      },
+      {
+        id: 'B3-D08', tipo: 'unica',
+        pregunta: '¿Con qué grado de presencia aparecen los motivos naturales o ambientales?',
+        desc: 'Peso visual de los motivos ambientales',
+        opciones: ['Dominantes','Secundarios','Incidentales','Ausentes']
+      },
+      {
+        id: 'B3-D09', tipo: 'unica',
+        pregunta: '¿Puede nombrarse el significado ambiental que los motivos construyen?',
+        desc: 'Asociación atribuible (AA)',
+        opciones: ['Componente','Vehículo','Marca','Empresa','Indeterminado']
+      }
+    ]
+  },
+  {
+    id: 'B4', titulo: 'B4 · Declaración ambiental y alcance',
+    subtitulo: 'Registre la declaración ambiental textual, su alcance, sustento y lo que la pieza omite',
+    determinantes: [
+      {
+        id: 'B4-D01', tipo: 'unica',
+        pregunta: '¿El anuncio contiene una afirmación escrita de clase ambiental? (DA)',
+        desc: 'Declaración ambiental (DA) — criterio clave para R01',
+        opciones: ['Sí','No']
+      },
+      {
+        id: 'B4-D02', tipo: 'unica',
+        pregunta: '¿Qué tipo de declaración ambiental aparece en la pieza?',
+        desc: 'Tipo de alegación textual',
+        opciones: ['Vía de afirmación','Vía ejecucional','Configuración multimodal','No aplica']
+      },
+      {
+        id: 'B4-D03', tipo: 'unica',
+        pregunta: '¿A qué se atribuye el beneficio ambiental declarado? (AI — Alcance identificable)',
+        desc: 'Alcance identificable (AI) — criterio clave para R01',
+        opciones: ['Componente','Vehículo','Marca','Empresa','Indeterminado']
+      },
+      {
+        id: 'B4-D04', tipo: 'unica',
+        pregunta: '¿Qué tipo de afirmación ambiental formula la pieza?',
+        desc: 'Tipo de afirmación',
+        opciones: ['Afirmación delimitada','Afirmación general','Asociación simbólica','Combinación','No se presenta']
+      },
+      {
+        id: 'B4-D05', tipo: 'unica',
+        pregunta: '¿Cómo aparece presentada la afirmación ambiental en la pieza?',
+        desc: 'Forma de la afirmación',
+        opciones: ['Explícita','Sugerida','Beneficio delimitado','No interviene']
+      },
+      {
+        id: 'B4-D06', tipo: 'unica',
+        pregunta: '¿Qué tipo de sustento acompaña la afirmación ambiental?',
+        desc: 'Sustento de la afirmación',
+        opciones: ['Evidencia técnica','Símbolo de innovación','Garantía sugerida','No aplicable','Ambiguo']
+      },
+      {
+        id: 'B4-D07', tipo: 'unica',
+        pregunta: '¿Qué tan específico es el sustento declarado?',
+        desc: 'Especificidad del sustento',
+        opciones: ['Específico','Vago','Ambiguo','No aplicable']
+      },
+      {
+        id: 'B4-D08', tipo: 'unica',
+        pregunta: '¿Qué fuente o respaldo se puede identificar en la pieza?',
+        desc: 'Fuente aplicable (FA)',
+        opciones: ['Verificación independiente','Documentación del fabricante','Datos sin fuente verificable','Sin respaldo localizado','No es posible determinar']
+      },
+      {
+        id: 'B4-D09', tipo: 'unica',
+        pregunta: '¿En qué medida la fuente acredita el alcance declarado?',
+        desc: 'Acreditación del alcance',
+        opciones: ['Acredita el alcance completo','Acredita parcialmente','Contradice','No es posible determinar']
+      },
+      {
+        id: 'B4-D10', tipo: 'unica',
+        pregunta: '¿Qué fases del ciclo de vida cubre la declaración ambiental?',
+        desc: 'Cobertura del ciclo de vida',
+        opciones: ['Ciclo completo','Etapas parciales','Solo fase de uso','Ciclo de vida completo']
+      },
+      {
+        id: 'B4-D11', tipo: 'unica',
+        pregunta: '¿Se identifican omisiones relevantes respecto a la afirmación ambiental?',
+        desc: 'Omisiones e incompletitudes discursivas (Van Dijk)',
+        opciones: ['Omisión relevante documentada','Información parcial sin omisión demostrada','Cobertura suficiente','No determinable']
+      },
+      {
+        id: 'B4-D12', tipo: 'unica',
+        pregunta: '¿Hay evidencia de discrepancia entre la afirmación y la información disponible?',
+        desc: 'Discrepancia información–afirmación',
+        opciones: ['Sí, con evidencia de discrepancia','No se identifica discrepancia','Evidencia insuficiente','No determinable']
+      },
+      {
+        id: 'B4-D13', tipo: 'unica',
+        pregunta: '¿La pieza distingue entre los beneficios ambientales del producto y los de la empresa?',
+        desc: 'Distinción producto / empresa',
+        opciones: ['Distingue','No distingue','Distingue parcialmente','No determinable']
+      },
+      {
+        id: 'B4-D14', tipo: 'unica',
+        pregunta: '¿La afirmación ambiental es compatible con la normativa aplicable?',
+        desc: 'Compatibilidad normativa',
+        opciones: ['Compatible','Posible incumplimiento','Vacío normativo','No determinable']
+      },
+      {
+        id: 'B4-D15', tipo: 'unica',
+        pregunta: '¿En qué medida está cubierta normativamente la afirmación?',
+        desc: 'Cobertura normativa',
+        opciones: ['Cubierto','Parcialmente cubierto','No cubierto','No determinable']
+      },
+      {
+        id: 'B4-D16', tipo: 'unica',
+        pregunta: '¿La afirmación ha sido sustentada o verificada?',
+        desc: 'Sustentación de la afirmación',
+        opciones: ['Sustentada','Sustentada parcialmente','No verificable','Contradicha']
+      }
+    ]
+  }
+];
 
 // Pesos para cálculo de campos derivados
 // DA = Declaración Ambiental: D02 | D06
@@ -788,24 +1015,48 @@ function mostrarCondicionPasoAuto(meritoria, data) {
 // ═══════════════════════════════════════════════════════════════
 // MODO MANUAL — FORMULARIO 33 DETERMINANTES
 // ═══════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────
+// ESTADO  — Map: id → valor (string único) | Set de strings (múltiple)
+// ─────────────────────────────────────────────────────────────
+const estadoFicha = {};   // reemplaza estadoDeterminantes para el modo ficha
+
+function fichaInit() {
+    BLOQUES_FICHA.forEach(bloque => {
+        bloque.determinantes.forEach(det => {
+            estadoFicha[det.id] = det.tipo === 'multiple' ? new Set() : null;
+        });
+    });
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER — genera las fichas tipo "physical card"
+// ─────────────────────────────────────────────────────────────
 function renderFormularioManual() {
-    ['B1','B2','B3','B4'].forEach(bloque => {
-        const container = document.getElementById('bloque-' + bloque);
+    fichaInit();
+    BLOQUES_FICHA.forEach(bloque => {
+        const container = document.getElementById('bloque-' + bloque.id);
         if (!container) return;
         let html = '';
-        DETERMINANTES[bloque].items.forEach(item => {
-            estadoDeterminantes[item.id] = null; // null = sin respuesta
-            html += `<div class="determinante-row" id="row-${item.id}">
-                <span class="det-code">${item.id}</span>
-                <div>
-                    <span class="det-label font-medium">${item.label}</span>
-                    <span class="det-label text-xs text-gray-400 block">${item.desc}</span>
+        bloque.determinantes.forEach(det => {
+            const esMultiple = det.tipo === 'multiple';
+            const icono = esMultiple ? '☑' : '◉';
+            const tipoLabel = esMultiple ? 'selección múltiple' : 'selección única';
+            const opcionesHTML = det.opciones.map(op => {
+                const circulo = esMultiple
+                    ? `<span class="det-circulo check"><span class="det-circulo-inner"></span></span>`
+                    : `<span class="det-circulo"><span class="det-circulo-inner"></span></span>`;
+                return `<label class="det-opcion" id="opt-${det.id}-${slugify(op)}" onclick="toggleOpcion(event,'${det.id}','${op.replace(/'/g,"\\'")}',${esMultiple})">
+                    ${circulo}<span class="det-opcion-label">${op}</span>
+                </label>`;
+            }).join('');
+
+            html += `<div class="det-card" id="card-${det.id}">
+                <div class="det-card-top">
+                    <span class="det-code">${det.id}</span>
+                    <span class="det-pregunta">${det.pregunta}</span>
                 </div>
-                <div class="det-toggle">
-                    <button id="btn-si-${item.id}" onclick="setDeterminante('${item.id}','si')" title="Sí / Presente">Sí</button>
-                    <button id="btn-no-${item.id}" onclick="setDeterminante('${item.id}','no')" title="No / Ausente">No</button>
-                    <button id="btn-ns-${item.id}" onclick="setDeterminante('${item.id}','ns')" title="No sabe / No aplica">N/S</button>
-                </div>
+                <div class="det-desc">${icono} ${tipoLabel} · ${det.desc}</div>
+                <div class="det-opciones" id="opts-${det.id}">${opcionesHTML}</div>
             </div>`;
         });
         container.innerHTML = html;
@@ -813,40 +1064,87 @@ function renderFormularioManual() {
     renderDerivados();
 }
 
-function setDeterminante(id, valor) {
-    estadoDeterminantes[id] = valor;
-    // Actualizar visualmente el row
-    const row = document.getElementById('row-' + id);
-    if (row) {
-        row.className = 'determinante-row ' + (valor==='si'?'campo-si':valor==='no'?'campo-no':'campo-ns');
+function slugify(str) {
+    return str.toLowerCase().replace(/[^a-z0-9]/g, '_');
+}
+
+function toggleOpcion(evt, detId, opcion, esMultiple) {
+    evt.preventDefault();
+    const labelClicked = evt.currentTarget;
+    if (!labelClicked) return;
+
+    if (esMultiple) {
+        const set = estadoFicha[detId];
+        if (set.has(opcion)) {
+            set.delete(opcion);
+            labelClicked.classList.remove('seleccionado');
+        } else {
+            set.add(opcion);
+            labelClicked.classList.add('seleccionado');
+        }
+        const card = document.getElementById('card-' + detId);
+        if (card) card.classList.toggle('respondido', set.size > 0);
+    } else {
+        // única: desactivar la anterior
+        const container = document.getElementById('opts-' + detId);
+        if (container) {
+            container.querySelectorAll('.det-opcion').forEach(el => el.classList.remove('seleccionado'));
+        }
+        estadoFicha[detId] = opcion;
+        labelClicked.classList.add('seleccionado');
+        const card = document.getElementById('card-' + detId);
+        if (card) card.classList.add('respondido');
     }
-    // Actualizar botones
-    ['si','no','ns'].forEach(v => {
-        const btn = document.getElementById(`btn-${v}-${id}`);
-        if (!btn) return;
-        btn.className = '';
-        if (v === valor) btn.className = `active-${v==='ns'?'ns':v}`;
-    });
     renderDerivados();
 }
 
-function getVal(id) {
-    return estadoDeterminantes[id] === 'si';
+// ─────────────────────────────────────────────────────────────
+// CAMPOS DERIVADOS (mapeados al nuevo esquema del Excel)
+// ─────────────────────────────────────────────────────────────
+function getUnica(id) {
+    // Devuelve el valor seleccionado (string) o null
+    return estadoFicha[id] ?? null;
+}
+function getMultiple(id) {
+    // Devuelve el Set de valores seleccionados
+    return estadoFicha[id] instanceof Set ? estadoFicha[id] : new Set();
+}
+function unica(id, valor) {
+    return getUnica(id) === valor;
+}
+function tieneOpcion(id, valor) {
+    return getMultiple(id).has(valor);
+}
+function tieneAlguna(id, valores) {
+    const s = getMultiple(id);
+    return valores.some(v => s.has(v));
+}
+function respondido(id) {
+    const v = estadoFicha[id];
+    if (v instanceof Set) return v.size > 0;
+    return v !== null;
 }
 
 function calcularCamposDerivados() {
-    // DA — Declaración Ambiental
-    const DA = getVal('D02') || getVal('D06');
-    // AI — Alegación Implícita
-    const AI = (getVal('D09') && getVal('D12')) || (getVal('D10') && getVal('D13') && getVal('D15'));
-    // FA — Fuente/Acreditación
-    const FA = getVal('D04') || getVal('D05');
-    // MA — Mecanismo de Atribución
-    const MA = getVal('D18') && getVal('D20');
-    // AD — Ambigüedad/Déficit
-    const AD = getVal('D22') || getVal('D23') || getVal('D26');
-    // AA — Ausencia de Acreditación
-    const AA = !FA && (getVal('D02') || getVal('D09'));
+    // DA — Declaración Ambiental (B4-D01 = Sí)
+    const DA = unica('B4-D01', 'Sí');
+
+    // AI — Alcance Identificable (B4-D03 ≠ 'Indeterminado' y está respondido)
+    const AI = respondido('B4-D03') && !unica('B4-D03', 'Indeterminado');
+
+    // FA — Fuente Aplicable (B4-D08: no es "Sin respaldo" ni "No es posible determinar")
+    const FA = respondido('B4-D08') &&
+               !unica('B4-D08', 'Sin respaldo localizado') &&
+               !unica('B4-D08', 'No es posible determinar');
+
+    // MA — Mecanismo de Atribución: FA acredita el alcance (B4-D09 = "Acredita el alcance completo")
+    const MA = unica('B4-D09', 'Acredita el alcance completo');
+
+    // AD — Ambigüedad/Déficit: sustento vago o ambiguo (B4-D07 = Vago | Ambiguo)
+    const AD = unica('B4-D07', 'Vago') || unica('B4-D07', 'Ambiguo');
+
+    // AA — Asociación Atribuible: AA hay significado ambiental nombrable (B3-D09 ≠ Indeterminado y respondido)
+    const AA = respondido('B3-D09') && !unica('B3-D09', 'Indeterminado');
 
     // Vías de paso
     const R01 = DA && AI;
@@ -860,31 +1158,34 @@ function calcularCamposDerivados() {
 function renderDerivados() {
     const d = calcularCamposDerivados();
     const campos = [
-        { label: 'DA — Declaración Ambiental', val: d.DA },
-        { label: 'AI — Alegación Implícita', val: d.AI },
-        { label: 'FA — Fuente/Acreditación', val: d.FA },
-        { label: 'MA — Mecanismo de Atribución', val: d.MA },
-        { label: 'AD — Ambigüedad/Déficit', val: d.AD },
-        { label: 'AA — Ausencia de Acreditación', val: d.AA },
-        { label: 'R01 = DA·AI (vía afirmación)', val: d.R01, esVia: true },
-        { label: 'R02 = MA·AD·AA (vía ejecucional)', val: d.R02, esVia: true },
+        { label: 'DA — Declaración Ambiental', val: d.DA, hint: 'B4-D01 = Sí' },
+        { label: 'AI — Alcance Identificable', val: d.AI, hint: 'B4-D03 ≠ Indeterminado' },
+        { label: 'FA — Fuente Aplicable', val: d.FA, hint: 'B4-D08 con sustento' },
+        { label: 'MA — Mecanismo de Atribución', val: d.MA, hint: 'B4-D09 = Acredita completo' },
+        { label: 'AD — Ambigüedad/Déficit', val: d.AD, hint: 'B4-D07 = Vago | Ambiguo' },
+        { label: 'AA — Asociación Atribuible', val: d.AA, hint: 'B3-D09 ≠ Indeterminado' },
+        { label: 'R01 = DA · AI', val: d.R01, esVia: true },
+        { label: 'R02 = MA · AD · AA', val: d.R02, esVia: true },
     ];
 
-    // ¿Hay algún determinante respondido?
-    const hayRespuesta = Object.values(estadoDeterminantes).some(v => v !== null);
+    const hayRespuesta = Object.values(estadoFicha).some(v =>
+        v instanceof Set ? v.size > 0 : v !== null
+    );
 
     let html = '';
     campos.forEach(c => {
         const cls = !hayRespuesta ? 'val-pend' : c.val ? 'val-si' : 'val-no';
         const txt = !hayRespuesta ? '—' : c.val ? 'Sí' : 'No';
         html += `<div class="derivado-item ${c.esVia?'bg-white border border-gray-200':''}">
-            <span class="text-xs text-gray-600 ${c.esVia?'font-semibold':''}">${c.label}</span>
+            <div>
+                <span class="text-xs text-gray-600 ${c.esVia?'font-semibold':''}">${c.label}</span>
+                ${c.hint?`<span class="block text-xs text-gray-400">${c.hint}</span>`:''}
+            </div>
             <span class="derivado-valor ${cls}">${txt}</span>
         </div>`;
     });
     document.getElementById('derivados-content').innerHTML = html;
 
-    // Condición de paso mini
     const condPanel = document.getElementById('condicion-paso-mini');
     const condVal = document.getElementById('condicion-paso-valor');
     if (hayRespuesta) {
@@ -897,12 +1198,19 @@ function renderDerivados() {
     }
 }
 
+function contarRespondidos() {
+    return Object.values(estadoFicha).filter(v =>
+        v instanceof Set ? v.size > 0 : v !== null
+    ).length;
+}
+
 function calcularVeredictoManual() {
     const d = calcularCamposDerivados();
-    const respondidos = Object.values(estadoDeterminantes).filter(v => v !== null).length;
+    const respondidos = contarRespondidos();
+    const totalDet = BLOQUES_FICHA.reduce((s, b) => s + b.determinantes.length, 0);
 
     if (respondidos < 10) {
-        alert('Complete al menos 10 determinantes antes de solicitar el veredicto. Determinantes respondidos: ' + respondidos + '/33');
+        alert(`Complete al menos 10 determinantes antes de solicitar el veredicto.\nRespondidos: ${respondidos}/${totalDet}`);
         return;
     }
 
@@ -911,24 +1219,21 @@ function calcularVeredictoManual() {
 
     // Conteo por bloques
     const bloqueStats = {};
-    ['B1','B2','B3','B4'].forEach(b => {
-        const items = DETERMINANTES[b].items;
-        const si = items.filter(i => estadoDeterminantes[i.id]==='si').length;
-        const no = items.filter(i => estadoDeterminantes[i.id]==='no').length;
-        const ns = items.filter(i => estadoDeterminantes[i.id]==='ns').length;
-        bloqueStats[b] = { si, no, ns, total: items.length };
+    BLOQUES_FICHA.forEach(b => {
+        const total = b.determinantes.length;
+        const resp = b.determinantes.filter(det => respondido(det.id)).length;
+        bloqueStats[b.id] = { resp, total };
     });
 
     const meritoria = d.R03;
 
     let html = `
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-            ${['B1','B2','B3','B4'].map(b => `
+            ${BLOQUES_FICHA.map(b => `
             <div class="bg-gray-50 rounded-lg p-3 text-center border border-gray-200">
-                <p class="text-xs font-bold text-gray-500 mb-2">${b}</p>
-                <p class="text-sm text-green-600 font-bold">✓ ${bloqueStats[b].si} presentes</p>
-                <p class="text-sm text-red-500">✗ ${bloqueStats[b].no} ausentes</p>
-                <p class="text-xs text-gray-400">${bloqueStats[b].ns} N/S · ${respondidos<33?'('+respondidos+'/33 respondidos)':''}</p>
+                <p class="text-xs font-bold text-gray-500 mb-2">${b.id}</p>
+                <p class="text-sm font-bold text-green-700">${bloqueStats[b.id].resp} / ${bloqueStats[b.id].total}</p>
+                <p class="text-xs text-gray-400">respondidos</p>
             </div>`).join('')}
         </div>
 
@@ -949,7 +1254,7 @@ function calcularVeredictoManual() {
         html += `<div class="veredicto-meritoria">
             <p class="text-xs font-bold text-yellow-700 uppercase tracking-wide mb-1">Condición de paso — Primera capa</p>
             <p class="text-3xl font-bold text-yellow-900 mb-2">⚑ MERITORIA</p>
-            <p class="text-sm text-gray-800 mb-2">La pieza supera el umbral de pertinencia para el examen riguroso. Se activó la vía: ${d.R01?'<strong>R01</strong> (vía de afirmación: DA·AI)':''}${d.R01&&d.R02?' + ':''}${d.R02?'<strong>R02</strong> (vía ejecucional: MA·AD·AA)':''}</p>
+            <p class="text-sm text-gray-800 mb-2">La pieza supera el umbral de pertinencia. Vía activada: ${d.R01?'<strong>R01</strong> (DA·AI)':''}${d.R01&&d.R02?' + ':''}${d.R02?'<strong>R02</strong> (MA·AD·AA)':''}</p>
             <p class="text-xs text-gray-600">R03 = R01 | R02 = ${d.R01?1:0} | ${d.R02?1:0} = <strong>1 → MERITORIA</strong></p>
         </div>`;
         document.getElementById('btn-continuar-manual').classList.remove('hidden');
@@ -957,7 +1262,7 @@ function calcularVeredictoManual() {
         html += `<div class="veredicto-no-meritoria">
             <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Condición de paso — Primera capa</p>
             <p class="text-3xl font-bold text-gray-700 mb-2">— NO MERITORIA</p>
-            <p class="text-sm text-gray-600 mb-2">La pieza no supera el umbral de pertinencia para el examen riguroso. Las vías de clasificación no se activaron.</p>
+            <p class="text-sm text-gray-600 mb-2">La pieza no supera el umbral de pertinencia. Las vías R01 y R02 no se activaron.</p>
             <p class="text-xs text-gray-500">R03 = R01 | R02 = ${d.R01?1:0} | ${d.R02?1:0} = <strong>0 → NO MERITORIA</strong></p>
         </div>`;
     }
