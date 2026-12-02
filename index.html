@@ -327,13 +327,13 @@
     </div>
 
     <!-- ═══════════════════════════════════════════════════
-         PANTALLA 3: EXAMEN RIGUROSO
+         PANTALLA 3: EXAMEN RIGUROSO — FICHA CRÍTICA B5–B10
     ═══════════════════════════════════════════════════ -->
     <div id="analysis-view" class="hidden">
         <header class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Examen Riguroso</h1>
-                <p class="text-sm text-gray-500 mt-1">Segunda capa · Análisis crítico del discurso visual publicitario</p>
+                <h1 class="text-3xl font-bold text-gray-900">Ficha crítica</h1>
+                <p class="text-sm text-gray-500 mt-1">Segunda capa · Examen riguroso del discurso ambiental</p>
             </div>
             <div class="flex items-center gap-3 no-print">
                 <img id="thumbnail-riguroso" class="thumbnail-img hidden" alt="Miniatura">
@@ -341,96 +341,96 @@
             </div>
         </header>
 
-        <div class="card bg-yellow-50 border-2 border-yellow-300">
-            <h2 class="text-lg font-bold text-yellow-900 mb-2">¿Qué es el greenwashing?</h2>
-            <p class="text-gray-800 leading-relaxed text-sm">El greenwashing es una práctica comunicativa mediante la cual una organización construye o refuerza una percepción ambiental favorable que puede resultar engañosa, exagerada, ambigua, descontextualizada o insuficientemente sustentada. Su identificación requiere analizar la relación entre lo que la pieza afirma o sugiere, los recursos empleados para construir ese significado, la información necesaria para contextualizarlo y la posibilidad de verificar o sustentar la alegación ambiental.</p>
-        </div>
-
-        <!-- CONFIGURAR Y ANALIZAR -->
-        <div class="card mt-4">
-            <h3 class="text-lg font-semibold text-gray-900 mb-3">Configurar y analizar</h3>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Criterios adicionales de análisis (opcional):</label>
-            <textarea id="additional-criteria" rows="2" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-green-600 focus:outline-none text-sm"
-                      placeholder="Ej: Revisar huella de carbono, analizar materiales utilizados, verificar certificaciones..."></textarea>
-
-            <div class="flex gap-4 mt-4 no-print">
-                <button id="analyze-button" onclick="startAnalysis()" disabled class="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed">
-                    ▶ Iniciar análisis riguroso
-                </button>
-                <button onclick="resetAnalysis()" class="btn-secondary">Reiniciar</button>
+        <!-- BARRA DE PROGRESO RIGUROSO -->
+        <div class="card mb-4 no-print" style="padding:0.7rem 1.1rem;">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-gray-600">Progreso de la ficha crítica</span>
+                <span id="prog-rig-txt" class="text-xs text-gray-500">0 / 12 determinantes</span>
             </div>
-
-            <div id="loading" class="hidden mt-4 text-center py-4">
-                <div class="spinner mx-auto"></div>
-                <p id="loading-msg" class="text-gray-600 mt-3 text-sm">Analizando imagen...</p>
-            </div>
-
-            <div id="error-box" class="hidden mt-4 p-4 bg-red-50 border-2 border-red-300 rounded-lg">
-                <p class="font-bold text-red-800 mb-1">No se pudo completar el análisis</p>
-                <p id="error-msg" class="text-red-700 text-sm mb-3"></p>
-                <button onclick="retryAnalysis()" class="btn-primary bg-red-600 hover:bg-red-700 text-sm py-2 px-4">🔄 Reintentar</button>
+            <div style="height:6px;background:#e5e7eb;border-radius:3px;">
+                <div id="prog-rig-bar" style="height:100%;width:0%;background:#047857;border-radius:3px;transition:width .3s;"></div>
             </div>
         </div>
 
-        <!-- RESULTADOS -->
-        <div id="results-section" class="hidden">
-            <h2 class="text-2xl font-bold text-gray-900 mb-4 mt-6">Resultado del análisis riguroso</h2>
-
-            <div class="card bg-gradient-to-r from-red-50 to-orange-50 border-2 border-red-300">
-                <h3 class="text-xl font-bold text-gray-900 mb-4 pb-3 border-b-2 border-red-400">Índice de Greenwashing Ziolo-Bak (0–100)</h3>
-                <div id="ziolo-bak-content"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Análisis de Discursos Presentes (Hickman)</h3>
-                <div class="w-full max-w-2xl mx-auto h-96"><canvas id="radar-chart"></canvas></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Análisis de recursos discursivo-visuales (Kress &amp; van Leeuwen)</h3>
-                <div id="breakdown-content" class="overflow-x-auto"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Incompletitudes y contexto del discurso (Van Dijk)</h3>
-                <div id="incompletitudes-content" class="overflow-x-auto"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Distribución de afirmaciones analizadas</h3>
-                <div class="w-full max-w-md mx-auto h-80"><canvas id="pie-chart"></canvas></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Índice heurístico de indicios de greenwashing</h3>
-                <div id="qualitative-analysis" class="prose max-w-none"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Análisis de cumplimiento normativo y certificaciones</h3>
-                <div id="normative-analysis" class="space-y-4"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Análisis de paleta cromática</h3>
-                <p class="text-sm text-gray-500 mb-4">Extracción colorimétrica — 5 colores dominantes</p>
-                <div id="chromatic-analysis"></div>
-            </div>
-
-            <!-- VEREDICTO INFOGRÁFICO -->
-            <div class="card" id="veredicto-infografico-container">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Veredicto visual — Infografía de hallazgos</h3>
-                <div id="infografico-content"></div>
-            </div>
-
-            <div class="text-center mt-4 mb-8 no-print">
-                <button onclick="exportarPDF('results-section', 'GreenCheck_Examen_Riguroso')" class="btn-primary text-lg px-8 py-4">
-                    📄 Exportar informe completo PDF
-                </button>
+        <!-- B5: TRAZABILIDAD DE LA ATRIBUCIÓN AMBIENTAL (resultado heredado) -->
+        <div style="background:#f0fdf4;border-left:4px solid #047857;padding:0.7rem 1.1rem;border-radius:8px 8px 0 0;margin-bottom:0;border:1px solid #d1fae5;border-bottom:none;">
+            <div class="flex items-center gap-2">
+                <span style="background:#047857;color:white;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;">B5</span>
+                <span class="font-bold text-gray-900 text-sm">Trazabilidad de la atribución ambiental</span>
+                <span style="font-size:0.68rem;color:#6b7280;margin-left:4px;">Resultado heredado — se completa automáticamente</span>
             </div>
         </div>
+        <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;">
+            <div id="b5-heredado"></div>
+        </div>
 
-        <footer class="mt-12 pt-6 border-t text-center text-xs text-gray-400 no-print">
+        <!-- B6: CONFIGURACIÓN DISCURSIVA DE LA PROMESA AMBIENTAL -->
+        <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:0.7rem 1.1rem;border-radius:8px 8px 0 0;margin-top:1rem;margin-bottom:0;border:1px solid #bfdbfe;border-bottom:none;">
+            <div class="flex items-center gap-2">
+                <span style="background:#2563eb;color:white;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;">B6</span>
+                <span class="font-bold text-gray-900 text-sm">Configuración discursiva de la promesa ambiental</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Interpreta la forma de la promesa y el papel de la tecnología en la argumentación ambiental.</p>
+        </div>
+        <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;" id="bloque-B6"></div>
+
+        <!-- B7: SUSTENTO, VERIFICABILIDAD Y POSIBLES PRÁCTICAS DE GREENWASHING -->
+        <div style="background:#fff7ed;border-left:4px solid #ea580c;padding:0.7rem 1.1rem;border-radius:8px 8px 0 0;margin-top:1rem;margin-bottom:0;border:1px solid #fed7aa;border-bottom:none;">
+            <div class="flex items-center gap-2">
+                <span style="background:#ea580c;color:white;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;">B7</span>
+                <span class="font-bold text-gray-900 text-sm">Sustento, verificabilidad y posibles prácticas de greenwashing</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Núcleo probatorio. Puede requerir consultar información externa al anuncio.</p>
+        </div>
+        <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;" id="bloque-B7"></div>
+
+        <!-- B8: RESPONSABILIDAD DEL DISEÑO Y DIMENSIÓN NORMATIVA -->
+        <div style="background:#fdf4ff;border-left:4px solid #9333ea;padding:0.7rem 1.1rem;border-radius:8px 8px 0 0;margin-top:1rem;margin-bottom:0;border:1px solid #e9d5ff;border-bottom:none;">
+            <div class="flex items-center gap-2">
+                <span style="background:#9333ea;color:white;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;">B8</span>
+                <span class="font-bold text-gray-900 text-sm">Responsabilidad del diseño y dimensión normativa</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Examina las decisiones comunicativas y sus implicaciones normativas.</p>
+        </div>
+        <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;" id="bloque-B8"></div>
+
+        <!-- B9: SÍNTESIS HEREDADA (resultado derivado) -->
+        <div style="background:#f0fdf4;border-left:4px solid #047857;padding:0.7rem 1.1rem;border-radius:8px 8px 0 0;margin-top:1rem;margin-bottom:0;border:1px solid #d1fae5;border-bottom:none;">
+            <div class="flex items-center gap-2">
+                <span style="background:#047857;color:white;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;">B9</span>
+                <span class="font-bold text-gray-900 text-sm">Síntesis heredada — alcance y manifestación</span>
+                <span style="font-size:0.68rem;color:#6b7280;margin-left:4px;">Resultado derivado automático</span>
+            </div>
+        </div>
+        <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;">
+            <div id="b9-derivado"></div>
+        </div>
+
+        <!-- B10: DICTAMEN CRÍTICO -->
+        <div style="background:#fef2f2;border-left:4px solid #dc2626;padding:0.7rem 1.1rem;border-radius:8px 8px 0 0;margin-top:1rem;margin-bottom:0;border:1px solid #fecaca;border-bottom:none;">
+            <div class="flex items-center gap-2">
+                <span style="background:#dc2626;color:white;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;">B10</span>
+                <span class="font-bold text-gray-900 text-sm">Dictamen crítico</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Registra el resultado, sus límites y las fuentes que lo sustentan.</p>
+        </div>
+        <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;" id="bloque-B10"></div>
+
+        <!-- VEREDICTO FINAL RIGUROSO -->
+        <div id="veredicto-riguroso-panel" class="card mt-4 hidden text-center" style="border:2px solid #dc2626;">
+            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Dictamen de segunda capa</p>
+            <p id="veredicto-riguroso-valor" class="text-2xl font-bold"></p>
+            <p id="veredicto-riguroso-desc" class="text-sm text-gray-600 mt-1"></p>
+        </div>
+
+        <!-- EXPORTAR -->
+        <div class="text-center mt-6 mb-8 no-print">
+            <button onclick="exportarPDF('analysis-view', 'GreenCheck_Ficha_Critica')" class="btn-primary text-base px-8 py-3">
+                📄 Exportar ficha crítica PDF
+            </button>
+        </div>
+
+        <footer class="mt-8 pt-6 border-t text-center text-xs text-gray-400 no-print">
             Grupo de Investigación Socua · Departamento de Diseño · Universidad del Valle · UPB Medellín
         </footer>
     </div>
@@ -527,13 +527,13 @@ const BLOQUES_FICHA = [
         id: 'B2-D02', tipo: 'multiple',
         pregunta: '¿Qué atributos se asocian con el producto? Marque todos los presentes.',
         desc: 'Relación vehículo–espectador · múltiple',
-        opciones: ['Posicionamiento social','Aventura','Tecnología','Pertenencia','Ninguno','Confort','Prestigio','Contacto con naturaleza','Disfrute familiar','Otra','Ninguna identificable']
+        opciones: ['Posicionamiento social','Aventura','Tecnología','Pertenencia','Ninguno']
       },
       {
         id: 'B2-D03', tipo: 'multiple',
         pregunta: '¿Qué situaciones deseables presenta el anuncio? Marque todas las presentes.',
         desc: 'Experiencia representada · múltiple',
-        opciones: ['Posicionamiento social','Aventura','Tecnología','Pertenencia','Ninguno','Confort','Prestigio','Contacto con naturaleza','Disfrute familiar','Otra','Ninguna identificable']
+        opciones: ['Confort','Prestigio','Contacto con naturaleza','Disfrute familiar','Otra']
       },
       {
         id: 'B2-D04', tipo: 'unica',
@@ -650,10 +650,11 @@ const BLOQUES_FICHA = [
         opciones: ['Certificación','Estándar','Dato técnico','Fuente documental','Ninguno']
       },
       {
-        id: 'B4-D05', tipo: 'unica',
+        id: 'B4-D05', tipo: 'ordinal',
         pregunta: '¿Qué grado de presencia tiene cada uno de los seis marcos discursivos?',
-        desc: 'Marcos discursivos de Hickman — escala ordinal 0-3 por marco (registre el dominante)',
-        opciones: ['Estatus social','Libertad de movimiento','Solución ambiental','Mensaje ecológico','Simplicidad y eficiencia','Regulaciones y normatividad']
+        desc: 'Marcos discursivos de Hickman — escala ordinal 0-3 por marco',
+        marcos: ['Estatus social','Libertad de movimiento','Solución ambiental','Mensaje ecológico','Simplicidad y eficiencia','Regulaciones y normatividad'],
+        escala: ['Ausente','Bajo','Medio','Alto']
       },
       {
         id: 'B4-D06', tipo: 'multiple',
@@ -681,6 +682,132 @@ const BLOQUES_FICHA = [
     ]
   }
 ];
+
+// ─────────────────────────────────────────────────────────────
+// BLOQUES FICHA CRÍTICA (B6–B10) — Segunda capa
+// ─────────────────────────────────────────────────────────────
+const BLOQUES_CRITICA = [
+  {
+    id: 'B6',
+    determinantes: [
+      {
+        id: 'B6-D01', tipo: 'unica',
+        pregunta: '¿Cómo se formula el beneficio ambiental?',
+        desc: 'Forma de la promesa',
+        opciones: ['Afirmación delimitada','Afirmación general','Asociación simbólica','Combinación']
+      },
+      {
+        id: 'B6-D02', tipo: 'unica',
+        pregunta: '¿Cómo presenta la pieza su contribución frente al cambio climático?',
+        desc: 'Vehículo como solución ambiental',
+        opciones: ['Solución explícita','Solución sugerida','Beneficio específico delimitado','No identificable']
+      },
+      {
+        id: 'B6-D03', tipo: 'unica',
+        pregunta: '¿Qué función cumple la tecnología dentro de la argumentación ambiental?',
+        desc: 'Promesa tecnológica',
+        opciones: ['Evidencia técnica','Símbolo de innovación','Garantía ambiental sugerida','Sin asociación ambiental']
+      }
+    ]
+  },
+  {
+    id: 'B7',
+    determinantes: [
+      {
+        id: 'B7-D01', tipo: 'unica',
+        pregunta: '¿La afirmación ambiental expresa con claridad su objeto, alcance y condiciones?',
+        desc: 'Precisión de la declaración verbal',
+        opciones: ['Específico','Vago','Ambiguo','No aplicable a una declaración verbal']
+      },
+      {
+        id: 'B7-D02', tipo: 'unica',
+        pregunta: '¿Qué evidencia sustenta la promesa ambiental?',
+        desc: 'Disponibilidad de respaldo',
+        opciones: ['Verificación independiente','Documentación del fabricante','Datos sin fuente verificable','Sin respaldo localizado']
+      },
+      {
+        id: 'B7-D03', tipo: 'unica',
+        pregunta: '¿El respaldo encontrado acredita el beneficio anunciado?',
+        desc: 'Correspondencia entre promesa y evidencia',
+        opciones: ['Acredita el alcance completo','Acredita parcialmente','Contradice','No es posible determinar']
+      },
+      {
+        id: 'B7-D04', tipo: 'unica',
+        pregunta: '¿Qué etapas contempla la información utilizada para sostener la promesa?',
+        desc: 'Cobertura del ciclo de vida',
+        opciones: ['Ciclo de vida completo','Etapas parciales','Solo fase de uso','Cobertura no identificable']
+      },
+      {
+        id: 'B7-D05', tipo: 'unica',
+        pregunta: '¿La pieza destaca un beneficio mientras omite impactos materiales pertinentes para interpretar esa misma afirmación?',
+        desc: 'Selección favorable de información',
+        opciones: ['Omisión relevante documentada','Información parcial sin omisión demostrada','Cobertura suficiente','No determinable']
+      },
+      {
+        id: 'B7-D06', tipo: 'unica',
+        pregunta: '¿La representación visual sugiere un beneficio ambiental mayor que el acreditado?',
+        desc: 'Correspondencia entre imagen y evidencia',
+        opciones: ['Sí, con evidencia de discrepancia','No se identifica discrepancia','Evidencia insuficiente']
+      }
+    ]
+  },
+  {
+    id: 'B8',
+    determinantes: [
+      {
+        id: 'B8-D01', tipo: 'unica',
+        pregunta: '¿La presentación visual permite distinguir entre beneficios acreditados y asociaciones simbólicas?',
+        desc: 'Correspondencia comunicativa',
+        opciones: ['Distinción clara','Distinción parcial','Confusión documentable','No determinable']
+      },
+      {
+        id: 'B8-D02', tipo: 'unica',
+        pregunta: '¿La afirmación examinada cumple las disposiciones aplicables a su contenido y fecha de publicación?',
+        desc: 'Correspondencia normativa',
+        opciones: ['Compatible','Posible incumplimiento sustentado','Vacío o insuficiencia normativa','No determinable']
+      },
+      {
+        id: 'B8-D03', tipo: 'unica',
+        pregunta: '¿Los criterios aplicables permiten examinar el componente visual de la promesa ambiental?',
+        desc: 'Alcance de la autorregulación',
+        opciones: ['Cobertura expresa','Cobertura indirecta','Vacío identificado','No determinado']
+      }
+    ]
+  },
+  {
+    id: 'B10',
+    determinantes: [
+      {
+        id: 'B10-D01', tipo: 'texto',
+        pregunta: '¿Cuál es el hallazgo central del examen crítico?',
+        desc: 'Síntesis del dictamen — describa la alegación examinada y el resultado del contraste con la evidencia'
+      },
+      {
+        id: 'B10-D02', tipo: 'texto',
+        pregunta: '¿Cuáles son los límites de la interpretación?',
+        desc: 'Límites del dictamen — señale qué no pudo determinarse y por qué'
+      },
+      {
+        id: 'B10-D03', tipo: 'texto',
+        pregunta: '¿Qué fuentes o documentos sustentan el dictamen?',
+        desc: 'Fuentes consultadas — relacione los documentos, bases de datos o referencias usadas'
+      }
+    ]
+  }
+];
+
+// Estado de la ficha crítica (segunda capa)
+const estadoCritica = {};
+
+function criticaInit() {
+    BLOQUES_CRITICA.forEach(bloque => {
+        bloque.determinantes.forEach(det => {
+            if (det.tipo === 'multiple') estadoCritica[det.id] = new Set();
+            else if (det.tipo === 'texto') estadoCritica[det.id] = '';
+            else estadoCritica[det.id] = null;
+        });
+    });
+}
 
 // Pesos para cálculo de campos derivados
 // DA = Declaración Ambiental: D02 | D06
@@ -769,10 +896,193 @@ function continuarExamenRiguroso() {
     mostrarVista('analysis-view');
     // Colocar miniatura
     const thumb = document.getElementById('thumbnail-riguroso');
-    thumb.src = 'data:image/jpeg;base64,' + base64Image;
-    thumb.classList.remove('hidden');
-    // Habilitar botón análisis
-    document.getElementById('analyze-button').disabled = false;
+    if (base64Image) { thumb.src = 'data:image/jpeg;base64,' + base64Image; thumb.classList.remove('hidden'); }
+    // Renderizar ficha crítica
+    renderFichaCritica();
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER DE LA FICHA CRÍTICA (B5–B10)
+// ─────────────────────────────────────────────────────────────
+function renderFichaCritica() {
+    criticaInit();
+    renderB5Heredado();
+    renderBloquesCritica();
+    renderB9Derivado();
+    actualizarProgresoCritica();
+}
+
+function renderB5Heredado() {
+    const d = calcularCamposDerivados();
+    const viaIngreso = d.R01 && d.R02 ? 'Ambas (afirmación verbal + ejecucional)' :
+                       d.R01 ? 'Afirmación verbal (R01)' :
+                       d.R02 ? 'Ejecucional (R02)' : '—';
+
+    // Alcance desde B4-D03
+    const alcanceVal = estadoFicha['B4-D03'] ?? null;
+    // Contenido desde B4-D02 (múltiple)
+    const contenidoSet = estadoFicha['B4-D02'] instanceof Set ? [...estadoFicha['B4-D02']] : [];
+
+    const tagColor = d.R03 ? '#047857' : '#6b7280';
+    const tagBg   = d.R03 ? '#dcfce7' : '#f3f4f6';
+
+    const rows = [
+        { code:'B5-D01', label:'Vía de ingreso', val: viaIngreso, hint:'Derivado de R01 / R02' },
+        { code:'B5-D02', label:'Alcance de la atribución', val: alcanceVal || '—', hint:'Desde B4-D03' },
+        { code:'B5-D03', label:'Contenido atribuido', val: contenidoSet.length ? contenidoSet.join(', ') : '—', hint:'Desde B4-D02' },
+    ];
+
+    const html = rows.map(r => `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid #e5e7eb;gap:1rem;">
+            <div>
+                <span style="font-size:0.68rem;font-weight:700;color:#047857;background:#dcfce7;padding:1px 6px;border-radius:3px;margin-right:6px;">${r.code}</span>
+                <span style="font-size:0.8rem;font-weight:600;color:#374151;">${r.label}</span>
+                <span style="display:block;font-size:0.72rem;color:#9ca3af;margin-left:1px;">${r.hint}</span>
+            </div>
+            <span style="font-size:0.8rem;font-weight:600;color:${tagColor};background:${tagBg};padding:3px 10px;border-radius:12px;white-space:nowrap;">${r.val}</span>
+        </div>`).join('');
+
+    const el = document.getElementById('b5-heredado');
+    if (el) el.innerHTML = html || '<p class="text-sm text-gray-400 italic">Complete la primera capa para ver los valores heredados.</p>';
+}
+
+function renderBloquesCritica() {
+    ['B6','B7','B8','B10'].forEach(bloqueId => {
+        const container = document.getElementById('bloque-' + bloqueId);
+        if (!container) return;
+        const bloque = BLOQUES_CRITICA.find(b => b.id === bloqueId);
+        if (!bloque) return;
+        let html = '';
+        bloque.determinantes.forEach(det => {
+            const esTexto = det.tipo === 'texto';
+            const esMultiple = det.tipo === 'multiple';
+            const icono = esTexto ? '✎' : esMultiple ? '☑' : '◉';
+            const tipoLabel = esTexto ? 'respuesta abierta' : esMultiple ? 'selección múltiple' : 'selección única';
+            let opcionesHTML = '';
+            if (esTexto) {
+                opcionesHTML = `<textarea id="txc-${det.id}" rows="3"
+                    style="width:100%;font-size:0.78rem;border:1.5px solid #d1d5db;border-radius:6px;padding:6px 9px;resize:vertical;outline:none;"
+                    placeholder="Escriba aquí..."
+                    oninput="setCriticaTexto('${det.id}', this.value)"></textarea>`;
+            } else {
+                opcionesHTML = det.opciones.map(op =>
+                    `<label class="det-opcion" onclick="toggleCritica(event,'${det.id}','${op.replace(/'/g,"\\'")}',${esMultiple})">
+                        <span class="det-circulo"><span class="det-circulo-inner"></span></span>
+                        <span class="det-opcion-label">${op}</span>
+                    </label>`
+                ).join('');
+            }
+            html += `<div class="det-card" id="ccard-${det.id}">
+                <div class="det-card-top"><span class="det-pregunta">${det.pregunta}</span></div>
+                <div class="det-desc">${icono} ${tipoLabel} · ${det.desc}</div>
+                <div class="det-opciones" id="ccontainer-${det.id}">${opcionesHTML}</div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    });
+}
+
+function setCriticaTexto(detId, valor) {
+    estadoCritica[detId] = valor;
+    const card = document.getElementById('ccard-' + detId);
+    if (card) card.classList.toggle('respondido', valor.trim().length > 0);
+    actualizarProgresoCritica();
+    renderB9Derivado();
+}
+
+function toggleCritica(evt, detId, opcion, esMultiple) {
+    evt.preventDefault();
+    const lbl = evt.currentTarget;
+    if (!lbl) return;
+    if (esMultiple) {
+        const set = estadoCritica[detId] instanceof Set ? estadoCritica[detId] : (estadoCritica[detId] = new Set());
+        if (set.has(opcion)) { set.delete(opcion); lbl.classList.remove('seleccionado'); }
+        else { set.add(opcion); lbl.classList.add('seleccionado'); }
+        const card = document.getElementById('ccard-' + detId);
+        if (card) card.classList.toggle('respondido', set.size > 0);
+    } else {
+        const container = document.getElementById('ccontainer-' + detId);
+        if (container) container.querySelectorAll('.det-opcion').forEach(el => el.classList.remove('seleccionado'));
+        estadoCritica[detId] = opcion;
+        lbl.classList.add('seleccionado');
+        const card = document.getElementById('ccard-' + detId);
+        if (card) card.classList.add('respondido');
+    }
+    actualizarProgresoCritica();
+    renderB9Derivado();
+}
+
+function renderB9Derivado() {
+    // Alcance: si DA → Afirmación (claim); si MA (sin DA) → Ejecucional; si ambos → Combinada
+    const d = calcularCamposDerivados();
+    const alcance = (d.DA && d.MA) ? 'Producto y empresa' : d.DA ? 'Producto (afirmación)' : d.MA ? 'Empresa (ejecucional)' : '—';
+    const manifestacion = d.R01 && d.R02 ? 'Combinada' : d.R01 ? 'De afirmación (claim)' : d.R02 ? 'Ejecucional (executional)' : '—';
+
+    // Configuración discursiva preliminar a partir de B6
+    const formaPromesa = estadoCritica['B6-D01'] ?? null;
+    const solucion = estadoCritica['B6-D02'] ?? null;
+    const tecnologia = estadoCritica['B6-D03'] ?? null;
+    const configList = [formaPromesa, solucion, tecnologia].filter(Boolean);
+
+    const rows = [
+        { label:'Alcance', val: alcance, hint:'Derivado de DA / MA' },
+        { label:'Manifestación', val: manifestacion, hint:'Derivado de R01 / R02' },
+        { label:'Configuración discursiva (preliminar)', val: configList.length ? configList.join(' · ') : 'Complete B6', hint:'B6-D01, B6-D02, B6-D03' },
+    ];
+
+    const html = rows.map(r => `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid #e5e7eb;gap:1rem;">
+            <div>
+                <span style="font-size:0.8rem;font-weight:600;color:#374151;">${r.label}</span>
+                <span style="display:block;font-size:0.72rem;color:#9ca3af;">${r.hint}</span>
+            </div>
+            <span style="font-size:0.78rem;font-weight:500;color:#374151;text-align:right;max-width:60%;">${r.val}</span>
+        </div>`).join('');
+
+    const el = document.getElementById('b9-derivado');
+    if (el) el.innerHTML = html;
+
+    // Veredicto panel
+    const totalCritica = BLOQUES_CRITICA.reduce((s,b) => s + b.determinantes.length, 0);
+    const respCritica = Object.values(estadoCritica).filter(v =>
+        v instanceof Set ? v.size > 0 : (typeof v === 'string' ? v.trim().length > 0 : v !== null)
+    ).length;
+    const panel = document.getElementById('veredicto-riguroso-panel');
+    const valEl = document.getElementById('veredicto-riguroso-valor');
+    const descEl = document.getElementById('veredicto-riguroso-desc');
+    if (panel && respCritica >= 6) {
+        // Determinar nivel de riesgo con base en B7
+        const b7Vals = ['B7-D01','B7-D02','B7-D03','B7-D04','B7-D05','B7-D06'].map(id => estadoCritica[id]);
+        const indicadores = [
+            estadoCritica['B7-D01'] === 'Vago' || estadoCritica['B7-D01'] === 'Ambiguo',
+            estadoCritica['B7-D02'] === 'Datos sin fuente verificable' || estadoCritica['B7-D02'] === 'Sin respaldo localizado',
+            estadoCritica['B7-D03'] === 'Acredita parcialmente' || estadoCritica['B7-D03'] === 'Contradice',
+            estadoCritica['B7-D04'] === 'Solo fase de uso' || estadoCritica['B7-D04'] === 'Cobertura no identificable',
+            estadoCritica['B7-D05'] === 'Omisión relevante documentada',
+            estadoCritica['B7-D06'] === 'Sí, con evidencia de discrepancia',
+        ].filter(Boolean).length;
+        const nivel = indicadores >= 4 ? 'Alto' : indicadores >= 2 ? 'Medio' : indicadores >= 1 ? 'Bajo' : 'Sin indicios documentados';
+        const color = indicadores >= 4 ? '#dc2626' : indicadores >= 2 ? '#ea580c' : indicadores >= 1 ? '#d97706' : '#047857';
+        panel.classList.remove('hidden');
+        panel.style.borderColor = color;
+        valEl.textContent = `Riesgo de greenwashing: ${nivel}`;
+        valEl.style.color = color;
+        descEl.textContent = `${indicadores} de 6 indicadores probatorios presentes en B7.`;
+    } else if (panel) {
+        panel.classList.add('hidden');
+    }
+}
+
+function actualizarProgresoCritica() {
+    const total = BLOQUES_CRITICA.reduce((s,b) => s + b.determinantes.length, 0);
+    const resp = Object.values(estadoCritica).filter(v =>
+        v instanceof Set ? v.size > 0 : (typeof v === 'string' ? v.trim().length > 0 : v !== null)
+    ).length;
+    const pct = total > 0 ? Math.round((resp/total)*100) : 0;
+    const bar = document.getElementById('prog-rig-bar');
+    const txt = document.getElementById('prog-rig-txt');
+    if (bar) bar.style.width = pct + '%';
+    if (txt) txt.textContent = `${resp} / ${total} determinantes`;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -982,6 +1292,7 @@ function fichaInit() {
         bloque.determinantes.forEach(det => {
             if (det.tipo === 'multiple') estadoFicha[det.id] = new Set();
             else if (det.tipo === 'texto') estadoFicha[det.id] = '';
+            else if (det.tipo === 'ordinal') estadoFicha[det.id] = {}; // { marcoKey: nivelIndex }
             else estadoFicha[det.id] = null;
         });
     });
@@ -999,8 +1310,9 @@ function renderFormularioManual() {
         bloque.determinantes.forEach(det => {
             const esMultiple = det.tipo === 'multiple';
             const esTexto = det.tipo === 'texto';
-            const icono = esTexto ? '✎' : esMultiple ? '☑' : '◉';
-            const tipoLabel = esTexto ? 'respuesta abierta' : esMultiple ? 'selección múltiple' : 'selección única';
+            const esOrdinal = det.tipo === 'ordinal';
+            const icono = esTexto ? '✎' : esMultiple ? '☑' : esOrdinal ? '⊞' : '◉';
+            const tipoLabel = esTexto ? 'respuesta abierta' : esMultiple ? 'selección múltiple' : esOrdinal ? 'escala por marco' : 'selección única';
 
             let opcionesHTML = '';
             if (esTexto) {
@@ -1008,6 +1320,32 @@ function renderFormularioManual() {
                     style="width:100%;font-size:0.78rem;border:1.5px solid #d1d5db;border-radius:6px;padding:6px 9px;resize:vertical;outline:none;"
                     placeholder="Describa el elemento concreto..."
                     oninput="setTexto('${det.id}', this.value)"></textarea>`;
+            } else if (esOrdinal) {
+                // Tabla ordinal: filas = marcos, columnas = niveles (Ausente/Bajo/Medio/Alto)
+                const cols = det.escala.map((n,i) =>
+                    `<th style="font-size:0.68rem;font-weight:600;color:#6b7280;text-align:center;padding:3px 6px;min-width:52px;">${i}<br><span style="font-weight:400">${n}</span></th>`
+                ).join('');
+                const filas = det.marcos.map(marco => {
+                    const mk = slugify(marco);
+                    const celdas = det.escala.map((n,i) =>
+                        `<td style="text-align:center;padding:3px 4px;">
+                            <label id="ord-${det.id}-${mk}-${i}" onclick="setOrdinal(event,'${det.id}','${marco.replace(/'/g,"\\'")}',${i})"
+                              style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #d1d5db;cursor:pointer;font-size:0.75rem;font-weight:600;transition:all .15s">
+                              ${i}
+                            </label>
+                         </td>`
+                    ).join('');
+                    return `<tr>
+                        <td style="font-size:0.76rem;color:#374151;padding:4px 8px 4px 0;white-space:nowrap;">${marco}</td>
+                        ${celdas}
+                    </tr>`;
+                }).join('');
+                opcionesHTML = `<div style="overflow-x:auto;margin-top:4px;">
+                    <table style="border-collapse:collapse;font-size:0.78rem;">
+                        <thead><tr><th style="min-width:160px"></th>${cols}</tr></thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+                </div>`;
             } else {
                 opcionesHTML = det.opciones.map(op => {
                     const circulo = esMultiple
@@ -1021,7 +1359,6 @@ function renderFormularioManual() {
 
             html += `<div class="det-card" id="card-${det.id}">
                 <div class="det-card-top">
-                    <span class="det-code">${det.id}</span>
                     <span class="det-pregunta">${det.pregunta}</span>
                 </div>
                 <div class="det-desc">${icono} ${tipoLabel} · ${det.desc}</div>
@@ -1041,6 +1378,34 @@ function setTexto(detId, valor) {
     estadoFicha[detId] = valor;
     const card = document.getElementById('card-' + detId);
     if (card) card.classList.toggle('respondido', valor.trim().length > 0);
+    renderDerivados();
+}
+
+function setOrdinal(evt, detId, marco, nivel) {
+    evt.preventDefault();
+    const mk = slugify(marco);
+    const obj = estadoFicha[detId];
+    // Toggle: si ya tiene ese nivel, deselecciona; si no, asigna
+    if (obj[mk] === nivel) {
+        delete obj[mk];
+    } else {
+        obj[mk] = nivel;
+    }
+    // Actualizar estilos de toda la fila del marco
+    const det = BLOQUES_FICHA.flatMap(b => b.determinantes).find(d => d.id === detId);
+    if (det) {
+        det.escala.forEach((_, i) => {
+            const lbl = document.getElementById(`ord-${detId}-${mk}-${i}`);
+            if (!lbl) return;
+            const sel = obj[mk] === i;
+            lbl.style.background = sel ? '#047857' : '';
+            lbl.style.color = sel ? 'white' : '#374151';
+            lbl.style.borderColor = sel ? '#047857' : '#d1d5db';
+        });
+    }
+    // Marcar card como respondido si al menos un marco tiene valor
+    const card = document.getElementById('card-' + detId);
+    if (card) card.classList.toggle('respondido', Object.keys(obj).length > 0);
     renderDerivados();
 }
 
@@ -1098,6 +1463,7 @@ function tieneAlguna(id, valores) {
 function respondido(id) {
     const v = estadoFicha[id];
     if (v instanceof Set) return v.size > 0;
+    if (v !== null && typeof v === 'object' && !(v instanceof Set)) return Object.keys(v).length > 0;
     return v !== null;
 }
 
@@ -1160,7 +1526,9 @@ function renderDerivados() {
     ];
 
     const hayRespuesta = Object.values(estadoFicha).some(v =>
-        v instanceof Set ? v.size > 0 : v !== null
+        v instanceof Set ? v.size > 0 :
+        (v !== null && typeof v === 'object' && !(v instanceof Set)) ? Object.keys(v).length > 0 :
+        v !== null
     );
 
     let html = '';
@@ -1191,7 +1559,10 @@ function renderDerivados() {
 
 function contarRespondidos() {
     return Object.values(estadoFicha).filter(v =>
-        v instanceof Set ? v.size > 0 : (typeof v === 'string' ? v.trim().length > 0 : v !== null)
+        v instanceof Set ? v.size > 0 :
+        (typeof v === 'string' ? v.trim().length > 0 :
+        (v !== null && typeof v === 'object' && !(v instanceof Set)) ? Object.keys(v).length > 0 :
+        v !== null)
     ).length;
 }
 
@@ -1303,6 +1674,25 @@ function retryAnalysis() {
     startAnalysis();
 }
 
+function comprimirParaRiguroso(b64original, mime, callback) {
+    // Comprimir más agresivamente para el análisis riguroso (prompt muy largo)
+    const img = new Image();
+    img.onload = function() {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        const maxSize = 600; // más pequeño que el 800 del procesarImagen inicial
+        if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round((h/w)*maxSize); w = maxSize; }
+            else { w = Math.round((w/h)*maxSize); h = maxSize; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.45);
+        callback(dataUrl.split(',')[1], 'image/jpeg');
+    };
+    img.src = `data:${mime};base64,${b64original}`;
+}
+
 async function startAnalysis() {
     if (!base64Image) { alert('Por favor carga una imagen primero'); return; }
 
@@ -1312,6 +1702,11 @@ async function startAnalysis() {
     document.getElementById('error-box').classList.add('hidden');
 
     const additionalCriteria = document.getElementById('additional-criteria').value || 'Ninguno';
+
+    // Comprimir imagen para reducir tiempo de respuesta en análisis riguroso
+    const [b64Riguroso, mimeRiguroso] = await new Promise(res =>
+        comprimirParaRiguroso(base64Image, imageMimeType, (b, m) => res([b, m]))
+    );
 
     const systemInstruction = `Eres GreenCheck AI, un sistema experto en análisis crítico del discurso visual publicitario.
 
@@ -1450,7 +1845,7 @@ La puntuación total (0-100) se calcula sumando los pesos de TODOS los criterios
     const payload = {
         contents: [{ role: "user", parts: [
             { text: `Analiza esta publicidad de tecnología verde siguiendo la estructura JSON indicada.\n\n${additionalCriteria !== 'Ninguno' ? `CRITERIOS ADICIONALES: "${additionalCriteria}"\n` : ''}\nRESPONDE SOLO CON JSON, SIN TEXTO ADICIONAL.` },
-            { inlineData: { mimeType: imageMimeType, data: base64Image } }
+            { inlineData: { mimeType: mimeRiguroso, data: b64Riguroso } }
         ]}],
         systemInstruction: { parts: [{ text: systemInstruction }] }
     };
@@ -1462,14 +1857,14 @@ La puntuación total (0-100) se calcula sumando los pesos de TODOS los criterios
             method: 'POST', headers: {'Content-Type':'application/json'},
             body: JSON.stringify({...payload, generationConfig:{temperature:0.1}})
         });
-        if ((response.status===503||response.status===429) && intento<max) {
-            const wait = intento*8000;
-            if (msg) msg.textContent = `Servidor ocupado. Reintentando en ${wait/1000}s... (${intento}/${max})`;
+        if ((response.status===503||response.status===429||response.status===504) && intento<max) {
+            const wait = intento*10000;
+            if (msg) msg.textContent = `${response.status===504?'Tiempo de espera agotado':'Servidor ocupado'}. Reintentando en ${wait/1000}s... (${intento}/${max})`;
             await new Promise(r=>setTimeout(r,wait));
             return callGeminiAPI(payload, intento+1, max);
         }
         if (!response.ok) {
-            const errors = {404:'Modelo no disponible.',503:'Servidor sobrecargado.',429:'Límite de solicitudes.',400:'Error de imagen.',401:'Error de autenticación.',500:'Error interno.'};
+            const errors = {404:'Modelo no disponible.',503:'Servidor sobrecargado.',504:'Tiempo de respuesta agotado — el análisis es muy extenso. Intente de nuevo.',429:'Límite de solicitudes.',400:'Error de imagen.',401:'Error de autenticación.',500:'Error interno.'};
             throw new Error(errors[response.status]||`Error ${response.status}`);
         }
         return response;
