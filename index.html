@@ -908,8 +908,80 @@ function continuarExamenRiguroso() {
     // Colocar miniatura
     const thumb = document.getElementById('thumbnail-riguroso');
     if (base64Image) { thumb.src = 'data:image/jpeg;base64,' + base64Image; thumb.classList.remove('hidden'); }
+    // Si viene del modo automatizado, mapear datos de Gemini a estadoFicha
+    if (modoActivo === 'auto' && window.autoData) {
+        fichaInit();
+        mapearAutoAFicha(window.autoData);
+    }
     // Renderizar ficha crítica
     renderFichaCritica();
+}
+
+// ─────────────────────────────────────────────────────────────
+// MAPEO AUTO→FICHA: traduce datos de Gemini (D1–D8, tipología)
+// a los campos de estadoFicha que alimentan la inferencia estratégica
+// ─────────────────────────────────────────────────────────────
+function mapearAutoAFicha(data) {
+    const det = data.determinantes || {};
+    const tip = data.tipologia || '';
+    const cls = data.clasificacion || '';
+
+    // ── B1-D02: Entorno según D3 (paleta ambiental), D8 (territorial), D2 (iconografía)
+    if (det.D8?.presente) estadoFicha['B1-D02'] = 'Natural';          // escena cultural/territorial → Natural/Mixto
+    else if (det.D3?.presente && det.D2?.presente) estadoFicha['B1-D02'] = 'Natural';
+    else if (det.D3?.presente) estadoFicha['B1-D02'] = 'Mixto';
+    else if (det.D1?.presente && !det.D2?.presente) estadoFicha['B1-D02'] = 'Estudio'; // afirmación sin iconografía → estudio/neutro
+    else estadoFicha['B1-D02'] = 'Urbano';
+
+    // ── B1-D01: Representación del vehículo (ausente si T8/actividad ambiental, parcial en T4)
+    if (tip.startsWith('T8') || cls === 'SIN_ALEGACION') estadoFicha['B1-D01'] = 'Ausente';
+    else estadoFicha['B1-D01'] = 'Completo';
+
+    // ── B2-D01: Situación narrativa — D8 territorial/cultural → actividad ambiental
+    if (det.D8?.presente && tip.startsWith('T8')) estadoFicha['B2-D01'] = 'Actividad ambiental';
+    else if (det.D4?.presente) estadoFicha['B2-D01'] = 'Conducción';
+    else estadoFicha['B2-D01'] = 'Exhibición';
+
+    // ── B3-D01: Motivos naturales → D2 (iconografía directa) o D3 (paleta) o D8 (territorial)
+    if (!estadoFicha['B3-D01'] || !(estadoFicha['B3-D01'] instanceof Set)) estadoFicha['B3-D01'] = new Set();
+    if (det.D2?.presente || det.D3?.presente) {
+        estadoFicha['B3-D01'].add('Vegetación');
+    } else {
+        estadoFicha['B3-D01'].add('Ninguno');
+    }
+
+    // ── B3-D02: Iconografía ambiental → D2
+    if (!estadoFicha['B3-D02'] || !(estadoFicha['B3-D02'] instanceof Set)) estadoFicha['B3-D02'] = new Set();
+    if (det.D2?.presente) {
+        estadoFicha['B3-D02'].add('Símbolos ecológicos');
+    } else {
+        estadoFicha['B3-D02'].add('Ninguno');
+    }
+
+    // ── B4-D01: Tipo de declaración verbal → D1 ambiental
+    if (!estadoFicha['B4-D01'] || !(estadoFicha['B4-D01'] instanceof Set)) estadoFicha['B4-D01'] = new Set();
+    if (det.D1?.presente) estadoFicha['B4-D01'].add('Ambiental');
+    if (det.D5?.presente) estadoFicha['B4-D01'].add('Normativa');
+    if (det.D7?.presente) estadoFicha['B4-D01'].add('Técnica');
+    if (estadoFicha['B4-D01'].size === 0) estadoFicha['B4-D01'].add('Sin declaración verbal');
+
+    // ── B4-D03: Alcance — detectar si es empresa o producto
+    if (tip.startsWith('T8') || data.clasificacion?.includes('EMPRESA')) {
+        estadoFicha['B4-D03'] = 'Empresa';
+    } else {
+        estadoFicha['B4-D03'] = 'Vehículo';
+    }
+
+    // ── B6-D01: Forma de la promesa (ya en segunda capa, pre-poblar según tipología)
+    if (tip.startsWith('T2')) estadoCritica['B6-D01'] = 'Afirmación delimitada';
+    else if (tip.startsWith('T3') || tip.startsWith('T9')) estadoCritica['B6-D01'] = 'Afirmación general';
+    else if (tip.startsWith('T4')) estadoCritica['B6-D01'] = 'Asociación simbólica';
+    else if (tip.startsWith('T11')) estadoCritica['B6-D01'] = 'Combinación';
+
+    // ── B7-D02: Respaldo disponible
+    if (det.D5?.presente) estadoCritica['B7-D02'] = 'Verificación independiente';
+    else if (det.D6?.presente) estadoCritica['B7-D02'] = 'Sin respaldo localizado';
+    else if (det.D1?.presente) estadoCritica['B7-D02'] = 'Datos sin fuente verificable';
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1078,12 +1150,18 @@ function renderB9Derivado() {
     const valEl = document.getElementById('veredicto-riguroso-valor');
     const descEl = document.getElementById('veredicto-riguroso-desc');
 
-    if (panel && dictamenTexto.trim().length > 0) {
+    // En modo auto el panel aparece si hay datos de Gemini aunque B10-D01 esté vacío
+    const panelActivable = dictamenTexto.trim().length > 0
+        || (modoActivo === 'auto' && window.autoData);
+
+    if (panel && panelActivable) {
         // Determinar estado del contraste a partir de B7-D03 (correspondencia promesa-evidencia)
         const correspondencia = estadoCritica['B7-D03'] ?? null;
         const omision = estadoCritica['B7-D05'] ?? null;
         const imagenEvid = estadoCritica['B7-D06'] ?? null;
-        let estadoFinal = 'No determinado';
+        const adLocal = window.autoData || {};
+        const detLocal = adLocal.determinantes || {};
+        let estadoFinal = 'Pendiente de contraste documental';
         let colorFinal = '#6b7280';
 
         if (correspondencia === 'Contradice') {
@@ -1094,6 +1172,12 @@ function renderB9Derivado() {
             estadoFinal = 'Sustentada'; colorFinal = '#047857';
         } else if (correspondencia === 'No es posible determinar') {
             estadoFinal = 'No verificable'; colorFinal = '#d97706';
+        } else if (modoActivo === 'auto' && adLocal.clasificacion) {
+            // Modo auto sin B7 manual: inferir desde Gemini
+            if (detLocal.D6?.presente) { estadoFinal = 'Posible omisión estratégica (D6)'; colorFinal = '#ea580c'; }
+            else if (detLocal.D5?.presente) { estadoFinal = 'Con respaldo declarado (D5) — verificar'; colorFinal = '#d97706'; }
+            else if (detLocal.D1?.presente && !detLocal.D5?.presente) { estadoFinal = 'Sin respaldo localizado (inferido)'; colorFinal = '#ea580c'; }
+            else { estadoFinal = 'Requiere contraste documental'; colorFinal = '#6b7280'; }
         }
 
         panel.classList.remove('hidden');
@@ -1117,30 +1201,38 @@ function inferirEstrategiaGreenwashing() {
     if (!epanel) return;
 
     // Leer determinantes clave de primera capa
-    const entorno = estadoFicha['B1-D02'] ?? null;           // Natural/Urbano/Estudio/Mixto
-    const repVehiculo = estadoFicha['B1-D01'] ?? null;        // Completo/Parcial/Ausente
-    const situacion = estadoFicha['B2-D01'] ?? null;          // Exhibición/Conducción/.../Actividad ambiental
-    const motivosNat = estadoFicha['B3-D01'];                 // Set múltiple
-    const iconografia = estadoFicha['B3-D02'];                // Set múltiple
-    const afirmaciones = estadoFicha['B4-D01'];               // Set múltiple: incluye 'Ambiental'?
-    const formaPromesa = estadoCritica['B6-D01'] ?? null;     // Afirmación delimitada/general/simbólica/combinación
-    const respaldo = estadoCritica['B7-D02'] ?? null;         // Disponibilidad de respaldo
+    const entorno = estadoFicha['B1-D02'] ?? null;
+    const repVehiculo = estadoFicha['B1-D01'] ?? null;
+    const situacion = estadoFicha['B2-D01'] ?? null;
+    const motivosNat = estadoFicha['B3-D01'];
+    const iconografia = estadoFicha['B3-D02'];
+    const afirmaciones = estadoFicha['B4-D01'];
+    const formaPromesa = estadoCritica['B6-D01'] ?? null;
+    const respaldo = estadoCritica['B7-D02'] ?? null;
 
-    // Flags derivados
+    // Señales complementarias desde autoData (modo automatizado)
+    const ad = window.autoData || {};
+    const det = ad.determinantes || {};
+    const tip = ad.tipologia || '';
+
+    // Flags de primera capa (formulario manual o mapeados desde auto)
     const tieneMotivosNat = (motivosNat instanceof Set)
         ? [...motivosNat].some(v => v !== 'Ninguno')
-        : false;
+        : det.D2?.presente || det.D3?.presente || false;
     const tieneIconografia = (iconografia instanceof Set)
         ? [...iconografia].some(v => v !== 'Ninguno')
-        : false;
+        : det.D2?.presente || false;
     const tieneAfirmVerbal = (afirmaciones instanceof Set)
         ? afirmaciones.has('Ambiental')
-        : false;
-    const sinRespaldo = respaldo === 'Sin respaldo localizado' || respaldo === 'Datos sin fuente verificable';
-    const entornoNeutro = entorno === 'Urbano' || entorno === 'Estudio';
-    const entornoNatural = entorno === 'Natural' || entorno === 'Mixto';
+        : det.D1?.presente || false;
+    const sinRespaldo = respaldo === 'Sin respaldo localizado' || respaldo === 'Datos sin fuente verificable'
+        || (!det.D5?.presente && det.D1?.presente);
+    const entornoNeutro = entorno === 'Urbano' || entorno === 'Estudio'
+        || (!det.D2?.presente && !det.D3?.presente && !det.D8?.presente && det.D1?.presente);
+    const entornoNatural = entorno === 'Natural' || entorno === 'Mixto'
+        || det.D2?.presente || det.D3?.presente || det.D8?.presente;
     const vehiculoAusente = repVehiculo === 'Ausente' || repVehiculo === 'Parcial';
-    const esActividadAmbiental = situacion === 'Actividad ambiental';
+    const esActividadAmbiental = situacion === 'Actividad ambiental' || tip.startsWith('T8');
 
     // ── Pesos de cada estrategia ──
     let pesos = { simbólico: 0, tecnocéntrico: 0, ecocéntrico: 0 };
@@ -1400,6 +1492,8 @@ function mostrarResultadoAuto(data) {
 
     // Condición de paso
     const meritoria = data.condicion_paso === 'MERITORIA' || data.clasificacion === 'ALEGACION_IDENTIFICADA' || data.clasificacion === 'ALEGACION_AMBIGUA';
+    // Guardar datos de Gemini para usarlos en el examen riguroso
+    window.autoData = data;
     mostrarCondicionPasoAuto(meritoria, data);
 }
 
