@@ -417,10 +417,26 @@
         <div class="card" style="border-radius:0 0 8px 8px;border-top:none;margin-top:0;" id="bloque-B10"></div>
 
         <!-- VEREDICTO FINAL RIGUROSO -->
-        <div id="veredicto-riguroso-panel" class="card mt-4 hidden text-center" style="border:2px solid #dc2626;">
-            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Dictamen de segunda capa</p>
-            <p id="veredicto-riguroso-valor" class="text-2xl font-bold"></p>
-            <p id="veredicto-riguroso-desc" class="text-sm text-gray-600 mt-1"></p>
+        <div id="veredicto-riguroso-panel" class="card mt-4 hidden" style="border:2px solid #dc2626;">
+            <!-- Fila 1: Estado del contraste -->
+            <div class="text-center pb-3 mb-3" style="border-bottom:1px solid #f3f4f6;">
+                <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Estado del contraste · B7-D03</p>
+                <p id="veredicto-riguroso-valor" class="text-xl font-bold mt-1"></p>
+                <p id="veredicto-riguroso-desc" class="text-sm text-gray-600 mt-1"></p>
+            </div>
+            <!-- Fila 2: Estrategia de greenwashing (cap. 6.1) -->
+            <div id="estrategia-panel" class="hidden">
+                <p class="text-xs text-gray-500 uppercase tracking-wide mb-2 text-center">Estrategia discursiva identificada · Cap. 6.1</p>
+                <div id="estrategia-badge" style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.75rem;border-radius:8px;background:#f9fafb;border:1px solid #e5e7eb;">
+                    <div id="estrategia-icono" style="font-size:1.5rem;flex-shrink:0;"></div>
+                    <div>
+                        <p id="estrategia-nombre" class="font-bold text-sm" style="color:#374151;"></p>
+                        <p id="estrategia-definicion" class="text-xs text-gray-500 mt-0.5 leading-relaxed"></p>
+                        <p id="estrategia-refs" class="text-xs mt-1" style="color:#9ca3af;font-style:italic;"></p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400 mt-2 text-center">Inferida de B1-D01, B1-D02, B2-D01, B3-D01, B3-D02, B4-D01, B6-D01, B7-D02 · de Freitas Netto et al. (2020); Parguel et al. (2015)</p>
+            </div>
         </div>
 
         <!-- EXPORTAR -->
@@ -779,18 +795,13 @@ const BLOQUES_CRITICA = [
     determinantes: [
       {
         id: 'B10-D01', tipo: 'texto',
-        pregunta: '¿Cuál es el hallazgo central del examen crítico?',
-        desc: 'Síntesis del dictamen — describa la alegación examinada y el resultado del contraste con la evidencia'
+        pregunta: '¿Cuál es el resultado del examen y cuáles son las fuentes que lo sustentan?',
+        desc: 'Resultado del contraste — transcriba el enunciado examinado, indique la fuente consultada con su fecha y el estado asignado a cada afirmación (sustentada / sustentada parcialmente / no verificable / contradicha)'
       },
       {
         id: 'B10-D02', tipo: 'texto',
         pregunta: '¿Cuáles son los límites de la interpretación?',
-        desc: 'Límites del dictamen — señale qué no pudo determinarse y por qué'
-      },
-      {
-        id: 'B10-D03', tipo: 'texto',
-        pregunta: '¿Qué fuentes o documentos sustentan el dictamen?',
-        desc: 'Fuentes consultadas — relacione los documentos, bases de datos o referencias usadas'
+        desc: 'Límites del dictamen — señale qué no pudo determinarse y por qué; indique si la búsqueda de fuentes no localizó documento aplicable y qué impide la comprobación'
       }
     ]
   }
@@ -1013,24 +1024,38 @@ function toggleCritica(evt, detId, opcion, esMultiple) {
 }
 
 function renderB9Derivado() {
-    // Alcance: si DA → Afirmación (claim); si MA (sin DA) → Ejecucional; si ambos → Combinada
+    // B9: Síntesis heredada sin nueva codificación — Zioło et al. (2024)
+    // Alcance: recuperado de B4-D03 (Alcance de la atribución ambiental)
+    // Manifestación: derivado de R01 (afirmación verbal → De afirmación) / R02 (ejecucional → Ejecucional) / ambos → Combinada
     const d = calcularCamposDerivados();
-    const alcance = (d.DA && d.MA) ? 'Producto y empresa' : d.DA ? 'Producto (afirmación)' : d.MA ? 'Empresa (ejecucional)' : '—';
-    const manifestacion = d.R01 && d.R02 ? 'Combinada' : d.R01 ? 'De afirmación (claim)' : d.R02 ? 'Ejecucional (executional)' : '—';
 
-    // Configuración discursiva preliminar a partir de B6
-    const formaPromesa = estadoCritica['B6-D01'] ?? null;
-    const solucion = estadoCritica['B6-D02'] ?? null;
-    const tecnologia = estadoCritica['B6-D03'] ?? null;
-    const configList = [formaPromesa, solucion, tecnologia].filter(Boolean);
+    // Alcance: recuperar directamente del estado de la primera capa (B4-D03)
+    const alcanceB4 = estadoFicha['B4-D03'] ?? null;
+    let alcanceVal = '—';
+    if (alcanceB4 === 'Vehículo' || alcanceB4 === 'Componente') alcanceVal = 'Producto';
+    else if (alcanceB4 === 'Empresa' || alcanceB4 === 'Marca') alcanceVal = 'Empresa';
+    else if (alcanceB4) alcanceVal = alcanceB4;
+
+    // Manifestación: derivada de las reglas de ingreso R01/R02
+    let manifVal = '—';
+    if (d.R01 && d.R02) manifVal = 'Combinada (afirmación + ejecucional)';
+    else if (d.R01) manifVal = 'De afirmación (claim)';
+    else if (d.R02) manifVal = 'Ejecucional (executional)';
+
+    // Vía de ingreso (B5-D01 heredado)
+    let viaVal = '—';
+    if (d.DA && d.MA) viaVal = 'Afirmación verbal + Ejecucional';
+    else if (d.DA) viaVal = 'Afirmación verbal (DA)';
+    else if (d.MA) viaVal = 'Ejecucional (MA)';
 
     const rows = [
-        { label:'Alcance', val: alcance, hint:'Derivado de DA / MA' },
-        { label:'Manifestación', val: manifestacion, hint:'Derivado de R01 / R02' },
-        { label:'Configuración discursiva (preliminar)', val: configList.length ? configList.join(' · ') : 'Complete B6', hint:'B6-D01, B6-D02, B6-D03' },
+        { label: 'Vía de ingreso', val: viaVal, hint: 'Heredado de DA / MA — B4-D01, B4-D02' },
+        { label: 'Alcance de la atribución', val: alcanceVal, hint: 'Heredado de B4-D03' },
+        { label: 'Manifestación', val: manifVal, hint: 'Derivado de R01 / R02 — Zioło et al. (2024)' },
     ];
 
-    const html = rows.map(r => `
+    const html = `<p style="font-size:0.72rem;color:#6b7280;margin-bottom:0.75rem;">Síntesis automática recuperada de registros de primera capa. No requiere nueva codificación.</p>` +
+        rows.map(r => `
         <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid #e5e7eb;gap:1rem;">
             <div>
                 <span style="font-size:0.8rem;font-weight:600;color:#374151;">${r.label}</span>
@@ -1042,7 +1067,9 @@ function renderB9Derivado() {
     const el = document.getElementById('b9-derivado');
     if (el) el.innerHTML = html;
 
-    // Veredicto panel
+    // Veredicto panel — aparece cuando B10-D01 (resultado del contraste) está completado
+    const dictamenTexto = estadoCritica['B10-D01'] ?? '';
+    const limites = estadoCritica['B10-D02'] ?? '';
     const totalCritica = BLOQUES_CRITICA.reduce((s,b) => s + b.determinantes.length, 0);
     const respCritica = Object.values(estadoCritica).filter(v =>
         v instanceof Set ? v.size > 0 : (typeof v === 'string' ? v.trim().length > 0 : v !== null)
@@ -1050,27 +1077,141 @@ function renderB9Derivado() {
     const panel = document.getElementById('veredicto-riguroso-panel');
     const valEl = document.getElementById('veredicto-riguroso-valor');
     const descEl = document.getElementById('veredicto-riguroso-desc');
-    if (panel && respCritica >= 6) {
-        // Determinar nivel de riesgo con base en B7
-        const b7Vals = ['B7-D01','B7-D02','B7-D03','B7-D04','B7-D05','B7-D06'].map(id => estadoCritica[id]);
-        const indicadores = [
-            estadoCritica['B7-D01'] === 'Vago' || estadoCritica['B7-D01'] === 'Ambiguo',
-            estadoCritica['B7-D02'] === 'Datos sin fuente verificable' || estadoCritica['B7-D02'] === 'Sin respaldo localizado',
-            estadoCritica['B7-D03'] === 'Acredita parcialmente' || estadoCritica['B7-D03'] === 'Contradice',
-            estadoCritica['B7-D04'] === 'Solo fase de uso' || estadoCritica['B7-D04'] === 'Cobertura no identificable',
-            estadoCritica['B7-D05'] === 'Omisión relevante documentada',
-            estadoCritica['B7-D06'] === 'Sí, con evidencia de discrepancia',
-        ].filter(Boolean).length;
-        const nivel = indicadores >= 4 ? 'Alto' : indicadores >= 2 ? 'Medio' : indicadores >= 1 ? 'Bajo' : 'Sin indicios documentados';
-        const color = indicadores >= 4 ? '#dc2626' : indicadores >= 2 ? '#ea580c' : indicadores >= 1 ? '#d97706' : '#047857';
+
+    if (panel && dictamenTexto.trim().length > 0) {
+        // Determinar estado del contraste a partir de B7-D03 (correspondencia promesa-evidencia)
+        const correspondencia = estadoCritica['B7-D03'] ?? null;
+        const omision = estadoCritica['B7-D05'] ?? null;
+        const imagenEvid = estadoCritica['B7-D06'] ?? null;
+        let estadoFinal = 'No determinado';
+        let colorFinal = '#6b7280';
+
+        if (correspondencia === 'Contradice') {
+            estadoFinal = 'Contradicha'; colorFinal = '#dc2626';
+        } else if (correspondencia === 'Acredita parcialmente' || omision === 'Omisión relevante documentada' || imagenEvid === 'Sí, con evidencia de discrepancia') {
+            estadoFinal = 'Sustentada parcialmente'; colorFinal = '#ea580c';
+        } else if (correspondencia === 'Acredita el alcance completo') {
+            estadoFinal = 'Sustentada'; colorFinal = '#047857';
+        } else if (correspondencia === 'No es posible determinar') {
+            estadoFinal = 'No verificable'; colorFinal = '#d97706';
+        }
+
         panel.classList.remove('hidden');
-        panel.style.borderColor = color;
-        valEl.textContent = `Riesgo de greenwashing: ${nivel}`;
-        valEl.style.color = color;
-        descEl.textContent = `${indicadores} de 6 indicadores probatorios presentes en B7.`;
+        panel.style.borderColor = colorFinal;
+        valEl.textContent = `Estado del contraste: ${estadoFinal}`;
+        valEl.style.color = colorFinal;
+        descEl.textContent = `Derivado de B7-D03 · Alcance: ${alcanceVal} · Manifestación: ${manifVal}`;
+        // Inferir estrategia de greenwashing
+        inferirEstrategiaGreenwashing();
     } else if (panel) {
         panel.classList.add('hidden');
     }
+}
+
+// ─────────────────────────────────────────────────────────────
+// INFERENCIA DE ESTRATEGIA DISCURSIVA (Cap. 6.1)
+// Tres estrategias: Simbólico · Tecnocéntrico · Ecocéntrico
+// ─────────────────────────────────────────────────────────────
+function inferirEstrategiaGreenwashing() {
+    const epanel = document.getElementById('estrategia-panel');
+    if (!epanel) return;
+
+    // Leer determinantes clave de primera capa
+    const entorno = estadoFicha['B1-D02'] ?? null;           // Natural/Urbano/Estudio/Mixto
+    const repVehiculo = estadoFicha['B1-D01'] ?? null;        // Completo/Parcial/Ausente
+    const situacion = estadoFicha['B2-D01'] ?? null;          // Exhibición/Conducción/.../Actividad ambiental
+    const motivosNat = estadoFicha['B3-D01'];                 // Set múltiple
+    const iconografia = estadoFicha['B3-D02'];                // Set múltiple
+    const afirmaciones = estadoFicha['B4-D01'];               // Set múltiple: incluye 'Ambiental'?
+    const formaPromesa = estadoCritica['B6-D01'] ?? null;     // Afirmación delimitada/general/simbólica/combinación
+    const respaldo = estadoCritica['B7-D02'] ?? null;         // Disponibilidad de respaldo
+
+    // Flags derivados
+    const tieneMotivosNat = (motivosNat instanceof Set)
+        ? [...motivosNat].some(v => v !== 'Ninguno')
+        : false;
+    const tieneIconografia = (iconografia instanceof Set)
+        ? [...iconografia].some(v => v !== 'Ninguno')
+        : false;
+    const tieneAfirmVerbal = (afirmaciones instanceof Set)
+        ? afirmaciones.has('Ambiental')
+        : false;
+    const sinRespaldo = respaldo === 'Sin respaldo localizado' || respaldo === 'Datos sin fuente verificable';
+    const entornoNeutro = entorno === 'Urbano' || entorno === 'Estudio';
+    const entornoNatural = entorno === 'Natural' || entorno === 'Mixto';
+    const vehiculoAusente = repVehiculo === 'Ausente' || repVehiculo === 'Parcial';
+    const esActividadAmbiental = situacion === 'Actividad ambiental';
+
+    // ── Pesos de cada estrategia ──
+    let pesos = { simbólico: 0, tecnocéntrico: 0, ecocéntrico: 0 };
+
+    // Ecocéntrico: acción sobre entorno, vehículo ausente/marginal
+    if (esActividadAmbiental) pesos.ecocéntrico += 3;
+    if (vehiculoAusente) pesos.ecocéntrico += 2;
+    if (!tieneAfirmVerbal && esActividadAmbiental) pesos.ecocéntrico += 1;
+
+    // Simbólico: promesa en nivel ejecucional (escena+iconografía), sin afirmación verbal dominante
+    if (entornoNatural) pesos.simbólico += 2;
+    if (tieneMotivosNat) pesos.simbólico += 2;
+    if (tieneIconografia) pesos.simbólico += 1;
+    if (!tieneAfirmVerbal) pesos.simbólico += 1;
+    if (formaPromesa === 'Asociación simbólica') pesos.simbólico += 2;
+
+    // Tecnocéntrico: afirmación verbal + entorno neutro + sin respaldo
+    if (tieneAfirmVerbal) pesos.tecnocéntrico += 2;
+    if (entornoNeutro) pesos.tecnocéntrico += 2;
+    if (sinRespaldo) pesos.tecnocéntrico += 2;
+    if (formaPromesa === 'Afirmación general' || formaPromesa === 'Afirmación delimitada') pesos.tecnocéntrico += 1;
+    if (!tieneMotivosNat && !tieneIconografia) pesos.tecnocéntrico += 1;
+
+    // Elegir la de mayor peso (mínimo 2 para mostrar)
+    const max = Math.max(...Object.values(pesos));
+    if (max < 2) { epanel.classList.add('hidden'); return; }
+
+    const estrategia = Object.entries(pesos).sort((a,b) => b[1]-a[1])[0][0];
+
+    const defs = {
+        'simbólico': {
+            nombre: 'Greenwashing simbólico',
+            icono: '🌿',
+            color: '#065f46',
+            bg: '#f0fdf4',
+            border: '#6ee7b7',
+            definicion: 'La promesa ambiental descansa en el nivel ejecucional del mensaje: escenas en entornos naturales, paletas frías, iconografía de hoja, agua o símbolos ecológicos. No se formula enunciado ambiental verificable; el signo visible hace el trabajo que el texto no asume.',
+            refs: 'Parguel et al. (2015) — executional greenwashing · de Freitas Netto et al. (2020)'
+        },
+        'tecnocéntrico': {
+            nombre: 'Greenwashing tecnocéntrico',
+            icono: '⚙️',
+            color: '#1d4ed8',
+            bg: '#eff6ff',
+            border: '#93c5fd',
+            definicion: 'La promesa ambiental se aloja en el enunciado técnico: afirmaciones de alcance amplio («menor huella de carbono», «movilidad sostenible») sin respaldo verificable, certificación o referencia al ciclo de vida. La credibilidad del mensaje se apoya en la autoridad tecnológica de la marca y no en evidencia del desempeño ambiental.',
+            refs: 'Carlson et al. (1993) — afirmación vaga/ambigua · de Freitas Netto et al. (2020) — claim greenwashing · O\'Riordan (1989) — tecnocentrismo/acomodación'
+        },
+        'ecocéntrico': {
+            nombre: 'Greenwashing ecocéntrico',
+            icono: '🌍',
+            color: '#7c3aed',
+            bg: '#f5f3ff',
+            border: '#c4b5fd',
+            definicion: 'La promesa ambiental se sustenta en una acción sobre el entorno (siembra, limpieza, recuperación de espacios), ejecutada por terceros y suscrita por la marca mediante su firma. El vehículo está ausente o es marginal. La legitimidad ambiental atribuida al producto descansa en un acto exterior a él.',
+            refs: 'O\'Riordan (1989) — ecocentrismo/comunalismo · de Freitas Netto et al. (2020) — alcance de empresa'
+        }
+    };
+
+    const def = defs[estrategia];
+    epanel.classList.remove('hidden');
+    document.getElementById('estrategia-badge').style.background = def.bg;
+    document.getElementById('estrategia-badge').style.borderColor = def.border;
+    document.getElementById('estrategia-icono').textContent = def.icono;
+    document.getElementById('estrategia-nombre').textContent = def.nombre;
+    document.getElementById('estrategia-nombre').style.color = def.color;
+    document.getElementById('estrategia-definicion').textContent = def.definicion;
+    document.getElementById('estrategia-refs').textContent = def.refs;
+    // También ajustar borde del panel principal
+    const panelPrincipal = document.getElementById('veredicto-riguroso-panel');
+    if (panelPrincipal) panelPrincipal.style.borderColor = def.border;
 }
 
 function actualizarProgresoCritica() {
