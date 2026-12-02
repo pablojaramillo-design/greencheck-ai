@@ -440,9 +440,12 @@
         </div>
 
         <!-- EXPORTAR -->
-        <div class="text-center mt-6 mb-8 no-print">
-            <button onclick="exportarPDF('analysis-view', 'GreenCheck_Ficha_Critica')" class="btn-primary text-base px-8 py-3">
-                📄 Exportar ficha crítica PDF
+        <div class="text-center mt-6 mb-8 no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button onclick="generarInformePDF()" class="btn-primary text-base px-8 py-3">
+                📄 Exportar informe completo PDF
+            </button>
+            <button onclick="exportarPDF('analysis-view', 'GreenCheck_Ficha_Critica')" class="btn-secondary text-sm px-5 py-2" title="Solo la vista actual de la ficha crítica">
+                🗒 Exportar vista actual
             </button>
         </div>
 
@@ -1043,10 +1046,24 @@ function renderBloquesCritica() {
             const tipoLabel = esTexto ? 'respuesta abierta' : esMultiple ? 'selección múltiple' : 'selección única';
             let opcionesHTML = '';
             if (esTexto) {
-                opcionesHTML = `<textarea id="txc-${det.id}" rows="3"
-                    style="width:100%;font-size:0.78rem;border:1.5px solid #d1d5db;border-radius:6px;padding:6px 9px;resize:vertical;outline:none;"
-                    placeholder="Escriba aquí..."
-                    oninput="setCriticaTexto('${det.id}', this.value)"></textarea>`;
+                // B10 tiene botón de guardar explícito con confirmación visual
+                const esB10 = det.id.startsWith('B10');
+                const btnGuardar = esB10 ? `
+                    <div style="margin-top:6px;display:flex;align-items:center;gap:10px;">
+                        <button
+                            id="btn-guardar-${det.id}"
+                            onclick="guardarDictamen('${det.id}')"
+                            style="background:#065f46;color:white;border:none;border-radius:6px;padding:6px 18px;font-size:0.78rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
+                            💾 Guardar concepto
+                        </button>
+                        <span id="estado-guardado-${det.id}" style="font-size:0.74rem;color:#6b7280;display:none;">
+                            ✔ Guardado en el informe
+                        </span>
+                    </div>` : '';
+                opcionesHTML = `<textarea id="txc-${det.id}" rows="${esB10 ? 5 : 3}"
+                    style="width:100%;font-size:0.78rem;border:1.5px solid #d1d5db;border-radius:6px;padding:6px 9px;resize:vertical;outline:none;${esB10 ? 'border-color:#fca5a5;' : ''}"
+                    placeholder="${esB10 ? 'Escriba el concepto del evaluador y pulse «Guardar concepto» para incluirlo en el informe...' : 'Escriba aquí...'}"
+                    oninput="setCriticaTexto('${det.id}', this.value)"></textarea>${btnGuardar}`;
             } else {
                 opcionesHTML = det.opciones.map(op =>
                     `<label class="det-opcion" onclick="toggleCritica(event,'${det.id}','${op.replace(/'/g,"\\'")}',${esMultiple})">
@@ -1069,6 +1086,43 @@ function setCriticaTexto(detId, valor) {
     estadoCritica[detId] = valor;
     const card = document.getElementById('ccard-' + detId);
     if (card) card.classList.toggle('respondido', valor.trim().length > 0);
+    // Si el campo ya había sido guardado y se edita, resetear el indicador
+    const estadoEl = document.getElementById('estado-guardado-' + detId);
+    if (estadoEl) estadoEl.style.display = 'none';
+    actualizarProgresoCritica();
+    renderB9Derivado();
+}
+
+function guardarDictamen(detId) {
+    const textarea = document.getElementById('txc-' + detId);
+    if (!textarea) return;
+    const valor = textarea.value.trim();
+    if (!valor) {
+        alert('El campo está vacío. Escriba el concepto antes de guardar.');
+        return;
+    }
+    // Confirmar guardado en estadoCritica
+    estadoCritica[detId] = valor;
+    const card = document.getElementById('ccard-' + detId);
+    if (card) card.classList.add('respondido');
+
+    // Feedback visual: botón → confirmado
+    const btn = document.getElementById('btn-guardar-' + detId);
+    const estadoEl = document.getElementById('estado-guardado-' + detId);
+    if (btn) {
+        btn.style.background = '#166534';
+        btn.textContent = '✔ Guardado';
+        setTimeout(() => {
+            btn.style.background = '#065f46';
+            btn.innerHTML = '💾 Guardar concepto';
+        }, 2000);
+    }
+    if (estadoEl) {
+        estadoEl.style.display = 'inline';
+        estadoEl.style.color = '#166534';
+        estadoEl.textContent = '✔ Incluido en el informe PDF';
+    }
+
     actualizarProgresoCritica();
     renderB9Derivado();
 }
@@ -1883,12 +1937,406 @@ function exportarPDF(elementId, filename) {
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     };
 
-    // Ocultar temporalmente los botones dentro del elemento
     const btns = element.querySelectorAll('button, .no-print');
     btns.forEach(b => b.style.display = 'none');
 
     html2pdf().set(opt).from(element).save().then(() => {
         btns.forEach(b => b.style.display = '');
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORTAR INFORME COMPLETO — FICHA CRÍTICA INTEGRAL
+// Incluye: primera capa (B1-B4), reglas de cruce, segunda capa
+// (B5-B10), estrategia discursiva y comentarios del evaluador.
+// ═══════════════════════════════════════════════════════════════
+function generarInformePDF() {
+    // Capturar el texto actual de los textareas de B10 aunque no se haya pulsado "Guardar"
+    ['B10-D01', 'B10-D02'].forEach(id => {
+        const ta = document.getElementById('txc-' + id);
+        if (ta && ta.value.trim()) estadoCritica[id] = ta.value.trim();
+    });
+
+    const d = calcularCamposDerivados();
+    const ahora = new Date().toLocaleString('es-CO', { dateStyle:'long', timeStyle:'short' });
+
+    // ── Helpers ──────────────────────────────────────────────────
+    function chip(val) {
+        if (val === null || val === undefined) return '<span style="color:#9ca3af">—</span>';
+        if (val instanceof Set) return val.size > 0 ? [...val].join(', ') : '<span style="color:#9ca3af">Ninguno</span>';
+        if (typeof val === 'object' && val !== null) {
+            const entradas = Object.entries(val).filter(([,v])=>v).map(([k])=>k);
+            return entradas.length ? entradas.join(', ') : '<span style="color:#9ca3af">—</span>';
+        }
+        return String(val);
+    }
+    function bool(v) {
+        return v
+            ? '<span style="display:inline-block;background:#dcfce7;color:#166534;border-radius:4px;padding:1px 8px;font-weight:700;font-size:0.78rem;">SÍ</span>'
+            : '<span style="display:inline-block;background:#fee2e2;color:#991b1b;border-radius:4px;padding:1px 8px;font-weight:700;font-size:0.78rem;">NO</span>';
+    }
+
+    // ── Sección: Identificación ───────────────────────────────────
+    const metaAuto  = window.autoData || {};
+    const marcaAuto  = metaAuto.marca || '—';
+    const modeloAuto = metaAuto.modelo || '—';
+    const anioAuto   = metaAuto.anio   || '—';
+
+    let imgHtml = '';
+    if (base64Image) {
+        imgHtml = `<img src="data:image/jpeg;base64,${base64Image}"
+            style="max-width:200px;max-height:140px;object-fit:contain;border:1px solid #e5e7eb;border-radius:6px;" alt="Anuncio analizado">`;
+    }
+
+    // ── Sección: Primera capa (B1-B4 resumida) ────────────────────
+    const BLOQUES_PRIMERA = BLOQUES_FICHA.filter(b => ['B1','B2','B3','B4'].includes(b.id));
+    let htmlPrimera = '';
+    BLOQUES_PRIMERA.forEach(bloque => {
+        htmlPrimera += `<tr><td colspan="3" style="background:#f3f4f6;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#374151;">${bloque.id} · ${bloque.titulo || bloque.id}</td></tr>`;
+        bloque.determinantes.forEach(det => {
+            const val = estadoFicha[det.id];
+            const resp = chip(val);
+            htmlPrimera += `<tr>
+                <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;width:12%;">${det.id}</td>
+                <td style="padding:4px 8px;font-size:0.74rem;color:#374151;width:48%;">${det.desc || det.pregunta}</td>
+                <td style="padding:4px 8px;font-size:0.74rem;color:#111827;width:40%;">${resp}</td>
+            </tr>`;
+        });
+    });
+
+    // ── Sección: Reglas de cruce ──────────────────────────────────
+    const campos = [
+        { l:'DA', v:d.DA, def:'Declaración ambiental', hint:'B4-D01 contiene «Ambiental»' },
+        { l:'AI', v:d.AI, def:'Alcance identificable',  hint:'B4-D03 ≠ Indeterminado' },
+        { l:'MA', v:d.MA, def:'Motivo ambiental',       hint:'B3-D01 o B3-D02 con motivos' },
+        { l:'FA', v:d.FA, def:'Función atributiva',     hint:'B3-D07 = Atributo o Ambas' },
+        { l:'AD', v:d.AD, def:'Asociación determinada', hint:'B3-D08 ≠ Solo cercanía' },
+        { l:'AA', v:d.AA, def:'Asociación atribuible',  hint:'B3-D03 con significado nombrable' },
+    ];
+
+    let htmlCampos = '';
+    campos.forEach(c => {
+        htmlCampos += `<tr>
+            <td style="padding:4px 8px;font-weight:700;font-family:monospace;font-size:0.82rem;width:8%;">${c.l}</td>
+            <td style="padding:4px 8px;font-size:0.74rem;color:#374151;width:35%;">${c.def}</td>
+            <td style="padding:4px 8px;font-size:0.72rem;color:#6b7280;width:40%;">${c.hint}</td>
+            <td style="padding:4px 8px;text-align:center;">${bool(c.v)}</td>
+        </tr>`;
+    });
+
+    const colorR01 = d.R01 ? '#dcfce7' : '#fef2f2';
+    const colorR02 = d.R02 ? '#dcfce7' : '#fef2f2';
+    const colorR03 = d.R03 ? '#fef9c3' : '#f3f4f6';
+    const textR03  = d.R03 ? '#854d0e' : '#374151';
+    const meritoria = d.R03;
+
+    // ── Sección: Segunda capa (B5-B10) ────────────────────────────
+    const BLOQUES_SEGUNDA = typeof BLOQUES_CRITICA !== 'undefined' ? BLOQUES_CRITICA : [];
+    let htmlSegunda = '';
+
+    // B5 heredado
+    const viaB5 = d.R01 && d.R02 ? 'Ambas (R01 + R02)' : d.R01 ? 'R01 — Afirmación verbal' : d.R02 ? 'R02 — Ejecucional' : '—';
+    const alcanceB5Raw = estadoFicha['B4-D03'] ?? null;
+    let alcanceB5 = alcanceB5Raw ?? '—';
+    htmlSegunda += `<tr><td colspan="3" style="background:#f0fdf4;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#065f46;">B5 · Trazabilidad de la atribución ambiental (heredado)</td></tr>
+    <tr>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;">B5-D01</td>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#374151;">Vía de alegación activada</td>
+        <td style="padding:4px 8px;font-size:0.74rem;">${viaB5}</td>
+    </tr>
+    <tr>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;">B5-D02</td>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#374151;">Alcance de la atribución (B4-D03)</td>
+        <td style="padding:4px 8px;font-size:0.74rem;">${alcanceB5}</td>
+    </tr>`;
+
+    // B6, B7, B8 desde estadoCritica (B10 se renderiza aparte como dictamen)
+    const BLOQUES_B6_B10 = BLOQUES_SEGUNDA.filter(b => ['B6','B7','B8','B10'].includes(b.id));
+
+    BLOQUES_B6_B10.forEach(bloque => {
+        // B10 se renderiza aparte (como dictamen), aquí omitimos sus filas de tabla
+        if (bloque.id === 'B10') return;
+        htmlSegunda += `<tr><td colspan="3" style="background:#f3f4f6;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#374151;">${bloque.id} · ${bloque.titulo || bloque.id}</td></tr>`;
+        bloque.determinantes.forEach(det => {
+            // La segunda capa se guarda en estadoCritica (no estadoFicha)
+            const val = estadoCritica[det.id];
+            const resp = (val === null || val === undefined || val === '' || (val instanceof Set && val.size === 0))
+                ? '<span style="color:#9ca3af;">—</span>' : chip(val);
+            htmlSegunda += `<tr>
+                <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;width:12%;">${det.id}</td>
+                <td style="padding:4px 8px;font-size:0.74rem;color:#374151;width:48%;">${det.desc || det.pregunta}</td>
+                <td style="padding:4px 8px;font-size:0.74rem;color:#111827;width:40%;">${resp}</td>
+            </tr>`;
+        });
+    });
+
+    // B9 derivado
+    const alcanceB9Raw = estadoFicha['B4-D03'] ?? null;
+    let alcanceB9 = '—';
+    if (alcanceB9Raw === 'Vehículo' || alcanceB9Raw === 'Componente') alcanceB9 = 'Producto';
+    else if (alcanceB9Raw === 'Empresa' || alcanceB9Raw === 'Marca') alcanceB9 = 'Empresa';
+    else if (alcanceB9Raw) alcanceB9 = alcanceB9Raw;
+
+    let manifB9 = '—';
+    if (d.R01 && d.R02) manifB9 = 'Combinada (afirmación + ejecucional)';
+    else if (d.R01) manifB9 = 'De afirmación (claim)';
+    else if (d.R02) manifB9 = 'Ejecucional (executional)';
+
+    let viaB9 = '—';
+    if (d.DA && d.MA) viaB9 = 'Afirmación verbal + Ejecucional';
+    else if (d.DA) viaB9 = 'Afirmación verbal (DA)';
+    else if (d.MA) viaB9 = 'Ejecucional (MA)';
+
+    htmlSegunda += `<tr><td colspan="3" style="background:#f0fdf4;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#065f46;">B9 · Síntesis heredada — alcance y manifestación (derivado)</td></tr>
+    <tr>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;">Vía de ingreso</td>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#374151;">Heredado de DA / MA</td>
+        <td style="padding:4px 8px;font-size:0.74rem;">${viaB9}</td>
+    </tr>
+    <tr>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;">Alcance</td>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#374151;">Heredado de B4-D03</td>
+        <td style="padding:4px 8px;font-size:0.74rem;">${alcanceB9}</td>
+    </tr>
+    <tr>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#6b7280;">Manifestación</td>
+        <td style="padding:4px 8px;font-size:0.74rem;color:#374151;">Derivado de R01 / R02 — Zioło et al. (2024)</td>
+        <td style="padding:4px 8px;font-size:0.74rem;">${manifB9}</td>
+    </tr>`;
+
+    // ── Sección: Estado del contraste (B7-D03) ────────────────────
+    // La segunda capa usa estadoCritica (no estadoFicha)
+    const estadoContraste = estadoCritica['B7-D03'] || null;
+    let contrasteBg = '#f3f4f6', contrasteColor = '#374151', contrasteLabel = '—', contrasteDesc = '';
+    if (estadoContraste === 'Sustentada')                   { contrasteBg='#dcfce7'; contrasteColor='#166534'; contrasteLabel='✔ Sustentada'; contrasteDesc='La afirmación ambiental está respaldada por evidencia verificable.'; }
+    else if (estadoContraste === 'Sustentada parcialmente') { contrasteBg='#fef9c3'; contrasteColor='#854d0e'; contrasteLabel='◑ Sustentada parcialmente'; contrasteDesc='Parte de la afirmación tiene respaldo, pero quedan aspectos sin verificar.'; }
+    else if (estadoContraste === 'No verificable')          { contrasteBg='#f3f4f6'; contrasteColor='#374151'; contrasteLabel='? No verificable'; contrasteDesc='No fue posible encontrar fuentes que confirmen ni refuten la afirmación.'; }
+    else if (estadoContraste === 'Contradicha')             { contrasteBg='#fee2e2'; contrasteColor='#991b1b'; contrasteLabel='✖ Contradicha'; contrasteDesc='La afirmación es refutada por la evidencia disponible.'; }
+
+    // ── Sección: Estrategia discursiva ────────────────────────────
+    const estratNombre = document.getElementById('estrategia-nombre')?.textContent || '';
+    const estratDef    = document.getElementById('estrategia-definicion')?.textContent || '';
+    const estratRefs   = document.getElementById('estrategia-refs')?.textContent || '';
+    const estratIcono  = document.getElementById('estrategia-icono')?.textContent || '';
+
+    // ── Dictamen evaluador (B10) — leído de estadoCritica ────────
+    const comentB10D01 = estadoCritica['B10-D01'] || '';
+    const comentB10D02 = estadoCritica['B10-D02'] || '';
+
+    // ── Ensamble HTML del informe ─────────────────────────────────
+    const html = `
+    <div style="font-family:'Helvetica Neue',Arial,sans-serif;color:#111827;font-size:0.82rem;line-height:1.5;max-width:900px;margin:0 auto;padding:0;">
+
+        <!-- ENCABEZADO -->
+        <div style="background:#065f46;color:white;padding:18px 24px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+            <div>
+                <div style="font-size:1.3rem;font-weight:800;letter-spacing:-0.5px;">🌿 GreenCheck AI</div>
+                <div style="font-size:0.78rem;opacity:0.85;margin-top:2px;">Informe de análisis crítico del discurso publicitario verde</div>
+                <div style="font-size:0.70rem;opacity:0.65;margin-top:4px;">Grupo de Investigación Socua · Departamento de Diseño · Universidad del Valle · UPB Medellín</div>
+            </div>
+            <div style="text-align:right;font-size:0.70rem;opacity:0.75;white-space:nowrap;">
+                <div>${ahora}</div>
+                <div>Modo: ${modoActivo === 'auto' ? 'Automatizado (Gemini)' : 'Manual'}</div>
+            </div>
+        </div>
+
+        <!-- IDENTIFICACIÓN -->
+        <div style="border:1px solid #e5e7eb;border-top:none;padding:14px 20px;display:flex;gap:20px;align-items:flex-start;">
+            ${imgHtml ? `<div style="flex-shrink:0;">${imgHtml}</div>` : ''}
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:#065f46;">Identificación de la pieza analizada</div>
+                <table style="width:100%;border-collapse:collapse;">
+                    <tr>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;width:30%;">Marca / fabricante</td>
+                        <td style="font-size:0.74rem;font-weight:600;">${marcaAuto}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Modelo / producto</td>
+                        <td style="font-size:0.74rem;font-weight:600;">${modeloAuto}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Año</td>
+                        <td style="font-size:0.74rem;font-weight:600;">${anioAuto}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Modo de análisis</td>
+                        <td style="font-size:0.74rem;font-weight:600;">${modoActivo === 'auto' ? 'Automatizado (Google Gemini)' : 'Manual (codificación directa)'}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- PRIMERA CAPA: B1-B4 -->
+        <div style="margin-top:16px;">
+            <div style="background:#1e3a5f;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;border-radius:6px 6px 0 0;">
+                PRIMERA CAPA — CODIFICACIÓN (B1 – B4)
+            </div>
+            <table style="width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-top:none;">
+                <thead>
+                    <tr style="background:#f9fafb;">
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">ID</th>
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Determinante</th>
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Valor registrado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${htmlPrimera}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- REGLAS DE CRUCE -->
+        <div style="margin-top:16px;">
+            <div style="background:#1e3a5f;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;border-radius:6px 6px 0 0;">
+                REGLAS DE CRUCE — CONDICIÓN DE PASO
+            </div>
+            <table style="width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-top:none;">
+                <thead>
+                    <tr style="background:#f9fafb;">
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Campo</th>
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Definición</th>
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Criterio</th>
+                        <th style="padding:5px 8px;text-align:center;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${htmlCampos}
+                </tbody>
+            </table>
+
+            <!-- R01 / R02 / R03 -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;">
+                <div style="background:${colorR01};border:1px solid #e5e7eb;border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-weight:800;font-family:monospace;font-size:1rem;">R01 = DA · AI</div>
+                    <div style="font-size:1.5rem;font-weight:900;margin:4px 0;">${d.R01?'1':'0'}</div>
+                    <div style="font-size:0.70rem;color:#6b7280;">${d.R01?'Vía afirmación verbal activa':'Sin alegación verificable'}</div>
+                </div>
+                <div style="background:${colorR02};border:1px solid #e5e7eb;border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-weight:800;font-family:monospace;font-size:1rem;">R02 = MA·AD·AA·[FA]</div>
+                    <div style="font-size:1.5rem;font-weight:900;margin:4px 0;">${d.R02?'1':'0'}</div>
+                    <div style="font-size:0.70rem;color:#6b7280;">${d.R02?'Vía ejecucional activa':'Sin motivo atribuible'}</div>
+                </div>
+                <div style="background:${colorR03};border:2px solid ${meritoria?'#ca8a04':'#d1d5db'};border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-weight:800;font-family:monospace;font-size:1rem;">R03 = R01 | R02</div>
+                    <div style="font-size:1.6rem;font-weight:900;margin:4px 0;color:${textR03};">${meritoria?'⚑ MERITORIA':'— NO MERITORIA'}</div>
+                    <div style="font-size:0.70rem;color:#6b7280;">${meritoria?'Pasa al examen riguroso':'No supera umbral de pertinencia'}</div>
+                </div>
+            </div>
+        </div>
+
+        ${meritoria ? `
+        <!-- SEGUNDA CAPA: B5-B10 -->
+        <div style="margin-top:16px;">
+            <div style="background:#065f46;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;border-radius:6px 6px 0 0;">
+                SEGUNDA CAPA — EXAMEN RIGUROSO (B5 – B10)
+            </div>
+            <table style="width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-top:none;">
+                <thead>
+                    <tr style="background:#f9fafb;">
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">ID</th>
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Determinante</th>
+                        <th style="padding:5px 8px;text-align:left;font-size:0.72rem;color:#6b7280;border-bottom:1px solid #e5e7eb;">Valor registrado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${htmlSegunda}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ESTADO DEL CONTRASTE -->
+        <div style="margin-top:16px;border:2px solid #dc2626;border-radius:8px;overflow:hidden;">
+            <div style="background:#dc2626;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;">
+                ESTADO DEL CONTRASTE · B7-D03
+            </div>
+            <div style="padding:16px 20px;background:${contrasteBg};">
+                <div style="font-size:1.3rem;font-weight:800;color:${contrasteColor};">${contrasteLabel}</div>
+                <div style="font-size:0.80rem;color:#374151;margin-top:4px;">${contrasteDesc}</div>
+            </div>
+        </div>
+
+        ${estratNombre ? `
+        <!-- ESTRATEGIA DISCURSIVA (Cap. 6.1) -->
+        <div style="margin-top:12px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+            <div style="background:#374151;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;">
+                ESTRATEGIA DISCURSIVA IDENTIFICADA · Cap. 6.1
+            </div>
+            <div style="padding:14px 20px;display:flex;align-items:flex-start;gap:14px;">
+                <div style="font-size:2rem;flex-shrink:0;">${estratIcono}</div>
+                <div>
+                    <div style="font-weight:800;font-size:1rem;color:#111827;">${estratNombre}</div>
+                    <div style="font-size:0.78rem;color:#374151;margin-top:4px;line-height:1.6;">${estratDef}</div>
+                    <div style="font-size:0.70rem;color:#9ca3af;margin-top:6px;font-style:italic;">${estratRefs}</div>
+                    <div style="font-size:0.68rem;color:#9ca3af;margin-top:4px;">Inferida de B1-D01, B1-D02, B2-D01, B3-D01, B3-D02, B4-D01, B6-D01, B7-D02 · de Freitas Netto et al. (2020); Parguel et al. (2015)</div>
+                </div>
+            </div>
+        </div>` : ''}
+
+        <!-- DICTAMEN CRÍTICO (B10) -->
+        <div style="margin-top:12px;border:2px solid #991b1b;border-radius:8px;overflow:hidden;">
+            <div style="background:#991b1b;color:white;padding:10px 16px;font-weight:700;font-size:0.88rem;display:flex;align-items:center;gap:8px;">
+                <span style="font-size:1rem;">📋</span>
+                DICTAMEN CRÍTICO — CONCEPTO DEL EVALUADOR (B10)
+            </div>
+            <div style="padding:16px 20px;background:#fffbfb;">
+                <div style="margin-bottom:14px;">
+                    <div style="font-weight:700;font-size:0.82rem;color:#991b1b;margin-bottom:6px;border-bottom:1px solid #fecaca;padding-bottom:4px;">
+                        B10-D01 · Resultado del contraste y fuentes consultadas
+                    </div>
+                    ${comentB10D01
+                        ? `<div style="font-size:0.80rem;color:#111827;background:white;border:1.5px solid #fca5a5;border-radius:6px;padding:12px 14px;white-space:pre-wrap;line-height:1.65;">${comentB10D01}</div>`
+                        : `<div style="font-size:0.78rem;color:#9ca3af;font-style:italic;background:#f9fafb;border:1px dashed #d1d5db;border-radius:6px;padding:10px 14px;">Sin registrar — el evaluador no completó este campo.</div>`
+                    }
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:0.82rem;color:#991b1b;margin-bottom:6px;border-bottom:1px solid #fecaca;padding-bottom:4px;">
+                        B10-D02 · Límites de la interpretación
+                    </div>
+                    ${comentB10D02
+                        ? `<div style="font-size:0.80rem;color:#111827;background:white;border:1.5px solid #fca5a5;border-radius:6px;padding:12px 14px;white-space:pre-wrap;line-height:1.65;">${comentB10D02}</div>`
+                        : `<div style="font-size:0.78rem;color:#9ca3af;font-style:italic;background:#f9fafb;border:1px dashed #d1d5db;border-radius:6px;padding:10px 14px;">Sin registrar — el evaluador no completó este campo.</div>`
+                    }
+                </div>
+            </div>
+        </div>
+        ` : `
+        <!-- NO MERITORIA — sin segunda capa -->
+        <div style="margin-top:16px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:8px;padding:16px 20px;text-align:center;">
+            <div style="font-size:1rem;font-weight:700;color:#374151;">La pieza no superó el umbral de pertinencia (R03 = 0)</div>
+            <div style="font-size:0.78rem;color:#6b7280;margin-top:4px;">No se realiza examen riguroso. Las vías R01 y R02 no se activaron.</div>
+        </div>
+        `}
+
+        <!-- PIE DE PÁGINA -->
+        <div style="margin-top:20px;padding-top:10px;border-top:1px solid #e5e7eb;text-align:center;font-size:0.68rem;color:#9ca3af;">
+            GreenCheck AI · Instrumento de análisis crítico del discurso publicitario verde · Tesis doctoral Pablo Andrés Jaramillo Romero
+            <br>Departamento de Diseño — Universidad del Valle · UPB Medellín · ${ahora}
+        </div>
+
+    </div>`;
+
+    // ── Crear elemento temporal y exportar ────────────────────────
+    const wrapper = document.createElement('div');
+    wrapper.id = 'informe-pdf-temp';
+    wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;background:white;z-index:-1;';
+    wrapper.innerHTML = html;
+    document.body.appendChild(wrapper);
+
+    const opt = {
+        margin: [8, 8, 8, 8],
+        filename: 'GreenCheck_Informe_Completo.pdf',
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true, allowTaint: true, width: 900 },
+        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' }
+    };
+
+    html2pdf().set(opt).from(wrapper).save().then(() => {
+        document.body.removeChild(wrapper);
+    }).catch(err => {
+        document.body.removeChild(wrapper);
+        console.error('Error al exportar PDF:', err);
+        alert('Error al generar el PDF. Revise la consola para más detalles.');
     });
 }
 
