@@ -150,7 +150,7 @@
         </section>
 
         <!-- ¿POR QUÉ ES IMPORTANTE? -->
-        <section class="lp-bleed lp-cream">
+        <section class="lp-bleed lp-cream" id="lp-porque">
             <div class="lp-inner lp-why">
                 <h2>¿Por qué es importante?</h2>
                 <div>
@@ -164,30 +164,26 @@
 
         <!-- SELECTOR DE MODO -->
         <div class="card" id="mode-selector" style="display:none;">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">2. Seleccionar modo de análisis</h3>
-            <p class="text-sm text-gray-600 mb-6">Elija cómo desea realizar la primera capa de análisis (identificación y depuración):</p>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Seleccionar modo de análisis</h3>
+            <p class="text-sm text-gray-600 mb-6">Elija cómo desea realizar la primera capa de análisis:</p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- MODO AUTOMATIZADO -->
                 <button onclick="iniciarModoAutomatizado()" class="btn-mode btn-mode-auto">
-                    <svg class="w-10 h-10 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg width="40" height="40" style="width:40px;height:40px;flex-shrink:0;" class="mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2"/>
                     </svg>
                     <span class="text-lg">MODO AUTOMATIZADO</span>
-                    <span class="text-xs font-normal opacity-80 text-center leading-tight">La IA analiza la pieza y genera el informe de primera capa automáticamente</span>
+                    <span class="text-xs font-normal opacity-80 text-center leading-tight">El análisis automatizado se realiza sobre la primera capa, para establecer si el anuncio reúne condiciones suficientes para pasar a un examen riguroso. Se construye a partir de los criterios definidos en la investigación; el cruce de sus reglas puede generar ambigüedades en el veredicto.</span>
                 </button>
                 <!-- MODO MANUAL -->
                 <button onclick="iniciarModoManual()" class="btn-mode btn-mode-manual">
-                    <svg class="w-10 h-10 mb-1 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg width="40" height="40" style="width:40px;height:40px;flex-shrink:0;" class="mb-1 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                     </svg>
                     <span class="text-lg text-green-800">MODO MANUAL</span>
-                    <span class="text-xs font-normal text-green-600 text-center leading-tight">El evaluador completa la ficha de análisis (33 determinantes). Evita circularidad analítica.</span>
+                    <span class="text-xs font-normal text-green-600 text-center leading-tight">El examen manual requiere la pericia de un diseñador o profesional del campo del diseño. Se abre una ficha de preguntas cuyas respuestas están articuladas con reglas de paso, formuladas con base en los criterios de la investigación. El veredicto final es un resultado humanizado.</span>
                 </button>
-            </div>
-
-            <div class="mt-6 p-4 bg-gray-50 rounded-lg text-xs text-gray-600 border border-gray-200">
-                <strong>¿Cuál elegir?</strong> El modo automatizado es rápido y útil para una primera aproximación. El modo manual activa los 33 determinantes de la ficha analítica, garantizando que la observación preceda a la conclusión y evitando el índice de circularidad señalado en la evaluación del instrumento.
             </div>
         </div>
 
@@ -879,6 +875,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('image-preview-landing').src = dataUrl;
             document.getElementById('image-preview-landing-container').classList.remove('hidden');
             document.getElementById('mode-selector').style.display = 'block';
+            document.getElementById('lp-porque').style.display = 'none';
         });
     });
 
