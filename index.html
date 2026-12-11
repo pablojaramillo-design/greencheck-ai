@@ -37,7 +37,7 @@
 
         /* Layout manual: imagen fija + formulario scrolleable */
         #app.app-wide { max-width: 90rem; }
-        .manual-layout { display: grid; grid-template-columns: 270px minmax(0,1fr); gap: 1.5rem; min-height: calc(100vh - 120px); }
+        .manual-layout { display: grid; grid-template-columns: 351px minmax(0,1fr); gap: 1.5rem; min-height: calc(100vh - 120px); }
         .manual-image-panel { position: sticky; top: 1rem; height: fit-content; max-height: calc(100vh - 40px); overflow-y: auto; }
         @media (max-width: 768px) {
             .manual-layout { grid-template-columns: 1fr; }
@@ -213,7 +213,7 @@
     <div id="automatizado-view" class="hidden">
         <header class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Análisis Automatizado</h1>
+                <h1 class="text-3xl font-bold text-gray-900">Análisis automatizado</h1>
                 <p class="text-sm text-gray-500 mt-1">Primera capa · Identificación y depuración — Modo IA</p>
             </div>
             <button onclick="volverLanding()" class="btn-secondary text-sm no-print">← Volver</button>
@@ -270,7 +270,7 @@
     <div id="manual-view" class="hidden">
         <header class="flex items-center justify-between mb-4 no-print">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Ficha de Análisis Manual</h1>
+                <h1 class="text-3xl font-bold text-gray-900">Ficha de análisis manual</h1>
                 <p class="text-sm text-gray-500 mt-1">Primera capa · 33 determinantes en 4 bloques · B1–B4</p>
             </div>
             <button onclick="volverLanding()" class="btn-secondary text-sm">← Volver</button>
@@ -281,7 +281,7 @@
             <div class="manual-image-panel">
                 <div class="card" style="padding:1rem;">
                     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Pieza analizada</p>
-                    <img id="preview-manual" class="w-full rounded-lg border border-gray-200 object-contain" style="max-height:280px;" alt="Anuncio">
+                    <img id="preview-manual" class="w-full rounded-lg border border-gray-200 object-contain" style="max-height:364px;" alt="Anuncio">
                     <div id="derivados-panel" class="derivados-panel mt-3">
                         <p class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Campos derivados</p>
                         <div id="derivados-content">
@@ -488,19 +488,54 @@
             </div><!-- /columna derecha -->
         </div><!-- /manual-layout crítico -->
 
-        <!-- EXPORTAR -->
-        <div class="text-center mt-6 mb-8 no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-            <button onclick="generarInformePDF()" class="btn-primary text-base px-8 py-3">
-                Exportar informe completo PDF
-            </button>
-            <button onclick="exportarPDF('analysis-view', 'GreenCheck_Analisis_Critico')" class="btn-secondary text-sm px-5 py-2" title="Solo la vista actual del análisis crítico">
-                Exportar vista actual
+        <!-- INFORME CONSOLIDADO -->
+        <div class="text-center mt-6 mb-8 no-print">
+            <button onclick="verInformeConsolidado()" class="btn-primary text-base px-8 py-3">
+                Ver informe consolidado
             </button>
         </div>
 
         <footer class="mt-8 pt-6 border-t text-center text-xs text-gray-400 no-print">
             Grupo de Investigación Socua · Departamento de Diseño · Universidad del Valle · UPB Medellín
         </footer>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         PANTALLA 4: INFORME CONSOLIDADO
+    ═══════════════════════════════════════════════════ -->
+    <div id="informe-view" class="hidden">
+        <header class="flex items-center justify-between mb-4 no-print">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Informe consolidado</h1>
+                <p class="text-sm text-gray-500 mt-1">Hallazgos por bloques, informe crítico y observación general del examinador</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="mostrarVista('analysis-view')" class="btn-secondary text-sm">← Volver al análisis crítico</button>
+                <button onclick="volverLanding()" class="btn-secondary text-sm">Inicio</button>
+            </div>
+        </header>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+            <div id="informe-contenido"></div>
+        </div>
+
+        <!-- OBSERVACIÓN GENERAL FINAL -->
+        <div class="card mt-4 no-print" style="border:2px solid #065f46;">
+            <h3 class="font-bold text-gray-900 mb-1" style="font-size:1rem;">Observación general del examinador</h3>
+            <p class="text-xs text-gray-500 mb-2">Con el consolidado a la vista, emita su observación final sobre la pieza. Quedará incorporada al informe y al PDF.</p>
+            <textarea id="txt-obs-final" rows="6" oninput="obsFinalEditada()"
+                style="width:100%;font-size:0.82rem;border:1.5px solid #d1d5db;border-radius:6px;padding:8px 10px;resize:vertical;outline:none;"
+                placeholder="Escriba aquí su observación general y pulse «Guardar concepto»..."></textarea>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+                <button type="button" id="btn-guardar-obs-final" onclick="guardarObsFinal()"
+                    style="background:#065f46;color:white;border:none;border-radius:6px;padding:7px 20px;font-size:0.8rem;font-weight:600;cursor:pointer;">Guardar concepto</button>
+                <span id="estado-guardado-obs-final" style="font-size:0.76rem;color:#166534;display:none;"></span>
+            </div>
+        </div>
+
+        <div class="text-center mt-6 mb-8 no-print">
+            <button onclick="generarInformePDF()" class="btn-primary text-base px-8 py-3">Exportar informe en PDF</button>
+        </div>
     </div>
 
 </div><!-- /app -->
@@ -862,7 +897,10 @@ const BLOQUES_CRITICA = [
 // Estado de la ficha crítica (segunda capa)
 const estadoCritica = {};
 
+let observacionFinal = '';
+
 function criticaInit() {
+    observacionFinal = '';
     BLOQUES_CRITICA.forEach(bloque => {
         bloque.determinantes.forEach(det => {
             if (det.tipo === 'multiple') estadoCritica[det.id] = new Set();
@@ -932,7 +970,7 @@ function procesarImagen(file, callback) {
 // NAVEGACIÓN ENTRE PANTALLAS
 // ═══════════════════════════════════════════════════════════════
 function mostrarVista(id) {
-    ['landing-view','automatizado-view','manual-view','analysis-view'].forEach(v => {
+    ['landing-view','automatizado-view','manual-view','analysis-view','informe-view'].forEach(v => {
         document.getElementById(v).classList.add('hidden');
     });
     document.getElementById(id).classList.remove('hidden');
@@ -1987,12 +2025,20 @@ function exportarPDF(elementId, filename) {
 // Incluye: primera capa (B1-B4), reglas de cruce, segunda capa
 // (B5-B10), estrategia discursiva y comentarios del evaluador.
 // ═══════════════════════════════════════════════════════════════
-function generarInformePDF() {
+function nombreBloque(b) {
+    if (b.titulo) return b.titulo.startsWith(b.id) ? b.titulo : b.id + ' · ' + b.titulo;
+    const n = { B6:'Configuración discursiva de la promesa ambiental', B7:'Sustento, verificabilidad y posibles prácticas de greenwashing', B8:'Responsabilidad del diseño y dimensión normativa', B10:'Dictamen crítico' };
+    return b.id + (n[b.id] ? ' · ' + n[b.id] : '');
+}
+
+function construirInformeHTML() {
     // Capturar el texto actual de los textareas de B10 aunque no se haya pulsado "Guardar"
     ['B10-D01', 'B10-D02'].forEach(id => {
         const ta = document.getElementById('txc-' + id);
         if (ta && ta.value.trim()) estadoCritica[id] = ta.value.trim();
     });
+    const taObs = document.getElementById('txt-obs-final');
+    if (taObs && taObs.value.trim()) observacionFinal = taObs.value.trim();
     const ta409 = document.getElementById('txt-B4-D09');
     if (ta409 && ta409.value.trim()) estadoFicha['B4-D09'] = ta409.value.trim();
 
@@ -2024,14 +2070,14 @@ function generarInformePDF() {
     let imgHtml = '';
     if (base64Image) {
         imgHtml = `<img src="data:image/jpeg;base64,${base64Image}"
-            style="max-width:200px;max-height:140px;object-fit:contain;border:1px solid #e5e7eb;border-radius:6px;" alt="Anuncio analizado">`;
+            style="max-width:260px;max-height:340px;object-fit:contain;border:1px solid #e5e7eb;border-radius:6px;" alt="Anuncio analizado">`;
     }
 
     // ── Sección: Primera capa (B1-B4 resumida) ────────────────────
     const BLOQUES_PRIMERA = BLOQUES_FICHA.filter(b => ['B1','B2','B3','B4'].includes(b.id));
     let htmlPrimera = '';
     BLOQUES_PRIMERA.forEach(bloque => {
-        htmlPrimera += `<tr><td colspan="3" style="background:#f3f4f6;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#374151;">${bloque.id} · ${bloque.titulo || bloque.id}</td></tr>`;
+        htmlPrimera += `<tr><td colspan="3" style="background:#f3f4f6;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#374151;">${nombreBloque(bloque)}</td></tr>`;
         bloque.determinantes.forEach(det => {
             const val = estadoFicha[det.id];
             const resp = chip(val);
@@ -2095,7 +2141,7 @@ function generarInformePDF() {
     BLOQUES_B6_B10.forEach(bloque => {
         // B10 se renderiza aparte (como dictamen), aquí omitimos sus filas de tabla
         if (bloque.id === 'B10') return;
-        htmlSegunda += `<tr><td colspan="3" style="background:#f3f4f6;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#374151;">${bloque.id} · ${bloque.titulo || bloque.id}</td></tr>`;
+        htmlSegunda += `<tr><td colspan="3" style="background:#f3f4f6;font-weight:700;font-size:0.78rem;padding:4px 8px;color:#374151;">${nombreBloque(bloque)}</td></tr>`;
         bloque.determinantes.forEach(det => {
             // La segunda capa se guarda en estadoCritica (no estadoFicha)
             const val = estadoCritica[det.id];
@@ -2170,7 +2216,7 @@ function generarInformePDF() {
         <div style="background:#065f46;color:white;padding:18px 24px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;">
             <div>
                 <div style="font-size:1.3rem;font-weight:800;letter-spacing:-0.5px;">🌿 GreenCheck AI</div>
-                <div style="font-size:0.78rem;opacity:0.85;margin-top:2px;">Informe de análisis crítico del discurso publicitario verde</div>
+                <div style="font-size:0.78rem;opacity:0.85;margin-top:2px;">Informe consolidado · Análisis crítico del discurso publicitario verde</div>
                 <div style="font-size:0.70rem;opacity:0.65;margin-top:4px;">Grupo de Investigación Socua · Departamento de Diseño · Universidad del Valle · UPB Medellín</div>
             </div>
             <div style="text-align:right;font-size:0.70rem;opacity:0.75;white-space:nowrap;">
@@ -2205,8 +2251,10 @@ function generarInformePDF() {
             </div>
         </div>
 
+        <div style="margin-top:18px;font-size:0.95rem;font-weight:800;color:#065f46;border-bottom:2px solid #065f46;padding-bottom:3px;">I. Consolidado por bloques</div>
+
         <!-- PRIMERA CAPA: B1-B4 -->
-        <div style="margin-top:16px;">
+        <div style="margin-top:10px;">
             <div style="background:#1e3a5f;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;border-radius:6px 6px 0 0;">
                 PRIMERA CAPA — CODIFICACIÓN (B1 – B4)
             </div>
@@ -2283,6 +2331,8 @@ function generarInformePDF() {
             </table>
         </div>
 
+        <div style="margin-top:22px;font-size:0.95rem;font-weight:800;color:#991b1b;border-bottom:2px solid #991b1b;padding-bottom:3px;">II. Informe crítico</div>
+
         <!-- ESTADO DEL CONTRASTE -->
         <div style="margin-top:16px;border:2px solid #dc2626;border-radius:8px;overflow:hidden;">
             <div style="background:#dc2626;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;">
@@ -2345,6 +2395,16 @@ function generarInformePDF() {
         </div>
         `}
 
+        <!-- OBSERVACIÓN GENERAL FINAL -->
+        <div style="margin-top:16px;border:2px solid #065f46;border-radius:8px;overflow:hidden;">
+            <div style="background:#065f46;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;">OBSERVACIÓN GENERAL DEL EXAMINADOR</div>
+            <div style="padding:14px 20px;">
+                ${observacionFinal
+                    ? `<div style="font-size:0.80rem;color:#111827;white-space:pre-wrap;line-height:1.65;">${observacionFinal}</div>`
+                    : `<div style="font-size:0.78rem;color:#9ca3af;font-style:italic;">Sin registrar — el examinador no emitió observación general.</div>`}
+            </div>
+        </div>
+
         <!-- PIE DE PÁGINA -->
         <div style="margin-top:20px;padding-top:10px;border-top:1px solid #e5e7eb;text-align:center;font-size:0.68rem;color:#9ca3af;">
             GreenCheck AI · Instrumento de análisis crítico del discurso publicitario verde · Tesis doctoral Pablo Andrés Jaramillo Romero
@@ -2353,7 +2413,34 @@ function generarInformePDF() {
 
     </div>`;
 
-    // ── Crear elemento temporal y exportar ────────────────────────
+    return html;
+}
+
+function verInformeConsolidado() {
+    document.getElementById('informe-contenido').innerHTML = construirInformeHTML();
+    const ta = document.getElementById('txt-obs-final');
+    if (ta && !ta.value && observacionFinal) ta.value = observacionFinal;
+    mostrarVista('informe-view');
+}
+
+function obsFinalEditada() {
+    const e = document.getElementById('estado-guardado-obs-final'); if (e) e.style.display = 'none';
+}
+
+function guardarObsFinal() {
+    const ta = document.getElementById('txt-obs-final');
+    const v = ta ? ta.value.trim() : '';
+    if (!v) { alert('El campo está vacío. Escriba la observación antes de guardar.'); return; }
+    observacionFinal = v;
+    document.getElementById('informe-contenido').innerHTML = construirInformeHTML();
+    const btn = document.getElementById('btn-guardar-obs-final');
+    const est = document.getElementById('estado-guardado-obs-final');
+    if (btn) { btn.style.background = '#166534'; btn.textContent = 'Concepto guardado'; setTimeout(() => { btn.style.background = '#065f46'; btn.textContent = 'Guardar concepto'; }, 2000); }
+    if (est) { est.style.display = 'inline'; est.textContent = 'Incluido en el informe y en el PDF'; }
+}
+
+function generarInformePDF() {
+    const html = construirInformeHTML();
     const wrapper = document.createElement('div');
     wrapper.id = 'informe-pdf-temp';
     wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;background:white;z-index:-1;';
@@ -2362,7 +2449,7 @@ function generarInformePDF() {
 
     const opt = {
         margin: [8, 8, 8, 8],
-        filename: 'GreenCheck_Informe_Completo.pdf',
+        filename: 'GreenCheck_Informe_Consolidado.pdf',
         image: { type: 'jpeg', quality: 0.95 },
         html2canvas: { scale: 2, useCORS: true, allowTaint: true, width: 900 },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
