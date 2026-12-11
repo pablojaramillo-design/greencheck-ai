@@ -119,8 +119,18 @@
         .lp-compact .lp-hero .lp-inner { padding-top:.9rem; padding-bottom:.9rem; }
         .lp-compact .lp-hero h1 { font-size:1.9rem; }
         .lp-compact .lp-hero p { font-size:.9rem; margin-top:.2rem; }
-        .lp-compact .lp-band { padding:.8rem 0; }
-        #image-preview-landing { max-height:calc(100vh - 290px); min-height:200px; max-width:100%; width:auto; }
+        .lp-compact .lp-band { padding:1rem 0; }
+        .lp-compact .lp-band-row { display:none; }
+        .lp-datos-grid { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1.5rem; align-items:start; }
+        @media (max-width:768px){ .lp-datos-grid{ grid-template-columns:1fr; } }
+        .lp-otra { font-size:.78rem; color:#06453a; text-decoration:underline; cursor:pointer; }
+        .lp-otra:hover { color:#047857; }
+        .lp-form { max-width:34rem; }
+        .lp-form h3 { font-size:1rem; font-weight:800; color:#06352b; margin-bottom:.6rem; }
+        .lp-form label { display:block; font-size:.78rem; font-weight:600; color:#06352b; margin:.55rem 0 .2rem; }
+        .lp-form input { width:100%; padding:.5rem .7rem; border:1.5px solid #9fd8b9; border-radius:6px; background:#fff; font-size:.88rem; color:#111827; outline:none; }
+        .lp-form input:focus { border-color:#047857; }
+        #image-preview-landing { max-height:calc(100vh - 330px); min-height:200px; max-width:100%; width:auto; display:block; }
         .lp-cream { background:#f7f3ec; padding:2.5rem 0; }
         .lp-why { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:2rem; align-items:start; }
         .lp-why h2 { font-size:clamp(1.8rem,4vw,2.6rem); font-weight:800; line-height:1.1; color:#06352b; }
@@ -153,9 +163,22 @@
                     <input type="file" id="image-upload-landing" accept="image/*" style="display:none;">
                     <label for="image-upload-landing" class="lp-btn">Seleccionar imagen</label>
                 </div>
-                <div id="image-preview-landing-container" class="mt-4 hidden">
-                    <img id="image-preview-landing" class="rounded-lg border-2 border-green-200 shadow" alt="Vista previa">
-                    <p class="text-xs text-green-800 mt-2 font-medium">✓ Imagen cargada correctamente</p>
+                <div id="image-preview-landing-container" class="hidden lp-datos-grid">
+                    <div>
+                        <img id="image-preview-landing" class="rounded-lg border-2 border-green-200 shadow" alt="Vista previa">
+                        <div style="margin-top:.45rem;"><label for="image-upload-landing" class="lp-otra">Cargar otra imagen</label></div>
+                    </div>
+                    <div class="lp-form">
+                        <h3>Datos de la pieza</h3>
+                        <label for="meta-marca">Marca del vehículo o del anuncio</label>
+                        <input type="text" id="meta-marca" placeholder="Ej.: R&C Motors (puede ser la marca anunciante si no aparece vehículo)">
+                        <label for="meta-modelo">Modelo</label>
+                        <input type="text" id="meta-modelo" placeholder="Ej.: E-SUV">
+                        <label for="meta-fecha">Fecha de la publicación</label>
+                        <input type="date" id="meta-fecha">
+                        <label for="meta-url">URL de la fuente</label>
+                        <input type="text" id="meta-url" placeholder="https://...">
+                    </div>
                 </div>
             </div>
         </section>
@@ -937,6 +960,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('mode-selector').style.display = 'block';
             document.getElementById('lp-porque').style.display = 'none';
             document.getElementById('landing-view').classList.add('lp-compact');
+            e.target.value = '';
         });
     });
 
@@ -2170,9 +2194,14 @@ function construirInformeHTML() {
 
     // ── Sección: Identificación ───────────────────────────────────
     const metaAuto  = window.autoData || {};
-    const marcaAuto  = metaAuto.marca || '—';
-    const modeloAuto = metaAuto.modelo || '—';
-    const anioAuto   = metaAuto.anio   || '—';
+    const _g = id => (document.getElementById(id)?.value || '').trim();
+    const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const marcaAuto  = esc(_g('meta-marca')  || metaAuto.marca  || '—');
+    const modeloAuto = esc(_g('meta-modelo') || metaAuto.modelo || '—');
+    let fechaPub = '—';
+    const _f = _g('meta-fecha');
+    if (_f) { const [y,m,dd] = _f.split('-'); fechaPub = dd + '/' + m + '/' + y; }
+    const urlFuente = esc(_g('meta-url') || '—');
 
     let imgHtml = '';
     if (base64Image) {
@@ -2343,16 +2372,20 @@ function construirInformeHTML() {
                 <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:#065f46;">Identificación de la pieza analizada</div>
                 <table style="width:100%;border-collapse:collapse;">
                     <tr>
-                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;width:30%;">Marca / fabricante</td>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;width:30%;">Marca del vehículo o del anuncio</td>
                         <td style="font-size:0.74rem;font-weight:600;">${marcaAuto}</td>
                     </tr>
                     <tr>
-                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Modelo / producto</td>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Modelo</td>
                         <td style="font-size:0.74rem;font-weight:600;">${modeloAuto}</td>
                     </tr>
                     <tr>
-                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Año</td>
-                        <td style="font-size:0.74rem;font-weight:600;">${anioAuto}</td>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Fecha de la publicación</td>
+                        <td style="font-size:0.74rem;font-weight:600;">${fechaPub}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">URL de la fuente</td>
+                        <td style="font-size:0.74rem;font-weight:600;word-break:break-all;">${urlFuente}</td>
                     </tr>
                     <tr>
                         <td style="color:#6b7280;font-size:0.74rem;padding:2px 8px 2px 0;">Modo de análisis</td>
