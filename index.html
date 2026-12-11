@@ -1503,6 +1503,34 @@ REGLAS:
 - Alegación implícita requiere convergencia de AL MENOS 2 categorías independientes + atribución de beneficio ambiental al producto
 - condicion_paso = MERITORIA si hay alegación identificada (explícita, implícita o ambigua); NO_MERITORIA si solo hay características técnicas sin alegación`;
 
+// ═══ Lector tolerante de JSON devuelto por Gemini ═══
+// Corrige comas sobrantes antes de } o ], texto fuera de las llaves y cercas de código.
+function parseJSONRobusto(raw) {
+    let t = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const fb = t.indexOf('{'), lb = t.lastIndexOf('}');
+    if (fb !== -1 && lb > fb) t = t.substring(fb, lb + 1);
+    try { return JSON.parse(t); } catch (e) { /* se intenta reparar */ }
+    let out = '', inStr = false, esc = false;
+    for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (inStr) {
+            out += c;
+            if (esc) esc = false;
+            else if (c === '\\') esc = true;
+            else if (c === '"') inStr = false;
+            continue;
+        }
+        if (c === '"') { inStr = true; out += c; continue; }
+        if (c === ',') {
+            let j = i + 1;
+            while (j < t.length && /\s/.test(t[j])) j++;
+            if (t[j] === '}' || t[j] === ']') continue;   // coma sobrante
+        }
+        out += c;
+    }
+    return JSON.parse(out);
+}
+
 async function startDepuracionAuto() {
     if (!base64Image) { alert('No hay imagen cargada'); return; }
     document.getElementById('loading-auto').classList.remove('hidden');
@@ -1517,18 +1545,23 @@ async function startDepuracionAuto() {
     };
 
     try {
-        const response = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({...payload, generationConfig: { temperature: 0.1 }})
-        });
-        const result = await response.json();
-        let text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('La IA no devolvió contenido. Intente nuevamente.');
-        text = text.replace(/```json/g, '').replace(/```/g, '').trim();
-        const fb = text.indexOf('{'), lb = text.lastIndexOf('}');
-        text = text.substring(fb, lb+1);
-        const depData = JSON.parse(text);
+        let depData = null, ultimoError = null;
+        for (let intento = 1; intento <= 3 && !depData; intento++) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({...payload, generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }})
+                });
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('La IA no devolvió contenido. Intente nuevamente.');
+                depData = parseJSONRobusto(text);
+            } catch (err) {
+                ultimoError = err;
+            }
+        }
+        if (!depData) throw ultimoError || new Error('No se pudo interpretar la respuesta de la IA.');
         mostrarResultadoAuto(depData);
     } catch(e) {
         alert('Error en el análisis: ' + e.message);
@@ -2025,6 +2058,79 @@ function exportarPDF(elementId, filename) {
 // Incluye: primera capa (B1-B4), reglas de cruce, segunda capa
 // (B5-B10), estrategia discursiva y comentarios del evaluador.
 // ═══════════════════════════════════════════════════════════════
+function sintetizarHallazgos(d, meritoria) {
+    const vals = id => {
+        const v = estadoFicha[id];
+        if (v instanceof Set) return [...v].filter(x => !/^ningun/i.test(x));
+        if (typeof v === 'string' && v.trim()) return [v];
+        return [];
+    };
+    const lista = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+    const low = a => a.map(x => x.toLowerCase());
+    const p = [];
+
+    // 1. Qué muestra la pieza
+    const veh = vals('B1-D01')[0], ent = vals('B1-D02')[0], acomp = vals('B1-D03'), sal = vals('B1-D05')[0];
+    let t1 = [];
+    if (veh) t1.push(veh === 'Ausente' ? 'La pieza no muestra el vehículo' : `La pieza muestra el vehículo de forma ${veh === 'Completo' ? 'completa' : veh.toLowerCase()}`);
+    if (ent) t1.push(`en un entorno ${ent.toLowerCase()}`);
+    let f1 = t1.join(' ');
+    if (f1 && acomp.length) f1 += `, acompañado de ${lista(low(acomp))}`;
+    if (f1) { f1 += '.'; if (sal) f1 += ` El elemento de mayor prominencia en la composición es: ${sal.toLowerCase()}.`; p.push(f1); }
+
+    // 2. Cómo construye la alegación ambiental
+    const tipoDecl = vals('B4-D01'), cont = vals('B4-D02'), alc = vals('B4-D03')[0];
+    const mot = vals('B3-D01'), ico = vals('B3-D02'), sig = vals('B3-D03'), vinc = vals('B3-D08');
+    const f2 = [];
+    if (d.DA) {
+        let x = 'En lo verbal, incluye una declaración de clase ambiental';
+        if (cont.length) x += ` referida a ${lista(low(cont))}`;
+        if (alc) x += `, atribuida a: ${alc.toLowerCase()}`;
+        f2.push(x + '.');
+    }
+    if (d.MA) {
+        const rec = [];
+        if (mot.length) rec.push(`motivos naturales (${lista(low(mot))})`);
+        if (ico.length) rec.push(`iconografía ambiental (${lista(low(ico))})`);
+        let x = `En lo visual, recurre a ${lista(rec)}`;
+        if (d.AA && sig.length) x += `, asociados al significado de ${lista(low(sig))}`;
+        if (d.AD && vinc.length) x += `; el vínculo se establece porque ${lista(low(vinc))}`;
+        f2.push(x + '.');
+    }
+    if (!d.DA && !d.MA) f2.push('No se identificó una declaración verbal ambiental ni recursos visuales ambientales relevantes.');
+    p.push(f2.join(' '));
+
+    // 3. Por qué es o no meritoria
+    if (meritoria) {
+        const vias = [];
+        if (d.R01) vias.push('la vía de afirmación (R01 = DA · AI): hay una declaración ambiental explícita cuyo alcance puede identificarse');
+        if (d.R02) vias.push('la vía ejecucional (R02 = MA · AD · AA' + (d.soloIconografia ? '' : ' · FA') + '): los motivos ambientales están asociados de forma determinada y atribuible con un significado ambiental' + (d.soloIconografia ? '' : ', y funcionan como atributo del producto o la marca'));
+        p.push(`La pieza es MERITORIA porque activa ${lista(vias)}. Con ello supera el umbral de pertinencia y pasa al examen riguroso.`);
+    } else {
+        const falt = [];
+        if (!d.DA) falt.push('declaración ambiental (DA)');
+        if (!d.AI) falt.push('alcance identificable (AI)');
+        if (!d.MA) falt.push('motivo ambiental (MA)');
+        if (!d.AD) falt.push('asociación determinada (AD)');
+        if (!d.AA) falt.push('asociación atribuible (AA)');
+        if (!d.FA && !d.soloIconografia) falt.push('función atributiva (FA)');
+        p.push(`La pieza es NO MERITORIA porque no se activó ninguna de las dos vías de paso (R01 ni R02). Condiciones no cumplidas: ${lista(falt)}. No supera el umbral de pertinencia para el examen riguroso.`);
+    }
+
+    // 4. Examen riguroso
+    if (meritoria) {
+        const cv = k => { const v = estadoCritica[k]; return (typeof v === 'string' && v.trim()) ? v : null; };
+        const forma = cv('B6-D01'), resp = cv('B7-D02'), corr = cv('B7-D03'), omi = cv('B7-D05');
+        const f4 = [];
+        if (forma) f4.push(`la promesa ambiental se formula como ${forma.toLowerCase()}`);
+        if (resp) f4.push(`el respaldo disponible es: ${resp.toLowerCase()}`);
+        if (corr) f4.push(`frente a la evidencia, ${corr.toLowerCase()}`);
+        if (omi) f4.push(`en cuanto a la selección de información: ${omi.toLowerCase()}`);
+        if (f4.length) p.push('En el examen riguroso se encontró que ' + f4.join('; ') + '.');
+    }
+    return p.filter(Boolean).map(t => `<p style="font-size:0.80rem;color:#111827;line-height:1.65;margin:0 0 6px 0;">${t}</p>`).join('');
+}
+
 function nombreBloque(b) {
     if (b.titulo) return b.titulo.startsWith(b.id) ? b.titulo : b.id + ' · ' + b.titulo;
     const n = { B6:'Configuración discursiva de la promesa ambiental', B7:'Sustento, verificabilidad y posibles prácticas de greenwashing', B8:'Responsabilidad del diseño y dimensión normativa', B10:'Dictamen crítico' };
@@ -2042,6 +2148,7 @@ function construirInformeHTML() {
     const ta409 = document.getElementById('txt-B4-D09');
     if (ta409 && ta409.value.trim()) estadoFicha['B4-D09'] = ta409.value.trim();
 
+    try { inferirEstrategiaGreenwashing(); } catch (e) { /* sin datos suficientes */ }
     const d = calcularCamposDerivados();
     const ahora = new Date().toLocaleString('es-CO', { dateStyle:'long', timeStyle:'short' });
 
@@ -2192,11 +2299,15 @@ function construirInformeHTML() {
     // ── Sección: Estado del contraste (B7-D03) ────────────────────
     // La segunda capa usa estadoCritica (no estadoFicha)
     const estadoContraste = estadoCritica['B7-D03'] || null;
-    let contrasteBg = '#f3f4f6', contrasteColor = '#374151', contrasteLabel = '—', contrasteDesc = '';
-    if (estadoContraste === 'Sustentada')                   { contrasteBg='#dcfce7'; contrasteColor='#166534'; contrasteLabel='✔ Sustentada'; contrasteDesc='La afirmación ambiental está respaldada por evidencia verificable.'; }
-    else if (estadoContraste === 'Sustentada parcialmente') { contrasteBg='#fef9c3'; contrasteColor='#854d0e'; contrasteLabel='◑ Sustentada parcialmente'; contrasteDesc='Parte de la afirmación tiene respaldo, pero quedan aspectos sin verificar.'; }
-    else if (estadoContraste === 'No verificable')          { contrasteBg='#f3f4f6'; contrasteColor='#374151'; contrasteLabel='? No verificable'; contrasteDesc='No fue posible encontrar fuentes que confirmen ni refuten la afirmación.'; }
-    else if (estadoContraste === 'Contradicha')             { contrasteBg='#fee2e2'; contrasteColor='#991b1b'; contrasteLabel='✖ Contradicha'; contrasteDesc='La afirmación es refutada por la evidencia disponible.'; }
+    const _corr = estadoCritica['B7-D03'] ?? null;
+    const _omis = estadoCritica['B7-D05'] ?? null;
+    const _imag = estadoCritica['B7-D06'] ?? null;
+    let contrasteBg = '#f3f4f6', contrasteColor = '#374151', contrasteLabel = 'Pendiente de contraste documental', contrasteDesc = 'Aún no se registró la correspondencia entre promesa y evidencia (B7-D03).';
+    if (_corr === 'Contradice') { contrasteBg='#fee2e2'; contrasteColor='#991b1b'; contrasteLabel='Contradicha'; contrasteDesc='La evidencia consultada contradice el beneficio anunciado.'; }
+    else if (_corr === 'Acredita parcialmente' || _omis === 'Omisión relevante documentada' || _imag === 'Sí, con evidencia de discrepancia') { contrasteBg='#ffedd5'; contrasteColor='#9a3412'; contrasteLabel='Sustentada parcialmente'; contrasteDesc='Parte de la afirmación tiene respaldo, pero quedan aspectos sin acreditar o con omisiones.'; }
+    else if (_corr === 'Acredita el alcance completo') { contrasteBg='#dcfce7'; contrasteColor='#166534'; contrasteLabel='Sustentada'; contrasteDesc='El respaldo encontrado acredita el alcance completo de lo anunciado.'; }
+    else if (_corr === 'No es posible determinar') { contrasteBg='#fef9c3'; contrasteColor='#854d0e'; contrasteLabel='No verificable'; contrasteDesc='No fue posible determinar si el respaldo disponible acredita la afirmación.'; }
+    const sintesisHTML = sintetizarHallazgos(d, meritoria);
 
     // ── Sección: Estrategia discursiva ────────────────────────────
     const estratNombre = document.getElementById('estrategia-nombre')?.textContent || '';
@@ -2342,13 +2453,17 @@ function construirInformeHTML() {
                 <div style="font-size:1.3rem;font-weight:800;color:${contrasteColor};">${contrasteLabel}</div>
                 <div style="font-size:0.80rem;color:#374151;margin-top:4px;">${contrasteDesc}</div>
             </div>
+            <div style="padding:14px 20px;background:white;border-top:1px solid #fecaca;">
+                <div style="font-weight:700;font-size:0.82rem;color:#991b1b;margin-bottom:6px;">Síntesis de hallazgos</div>
+                ${sintesisHTML}
+            </div>
         </div>
 
         ${estratNombre ? `
         <!-- ESTRATEGIA DISCURSIVA (Cap. 6.1) -->
         <div style="margin-top:12px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
             <div style="background:#374151;color:white;padding:8px 16px;font-weight:700;font-size:0.85rem;">
-                ESTRATEGIA DISCURSIVA IDENTIFICADA · Cap. 6.1
+                TIPOLOGÍA DE GREENWASHING DETERMINADA · Cap. 6.1
             </div>
             <div style="padding:14px 20px;display:flex;align-items:flex-start;gap:14px;">
                 <div style="font-size:2rem;flex-shrink:0;">${estratIcono}</div>
@@ -2356,7 +2471,7 @@ function construirInformeHTML() {
                     <div style="font-weight:800;font-size:1rem;color:#111827;">${estratNombre}</div>
                     <div style="font-size:0.78rem;color:#374151;margin-top:4px;line-height:1.6;">${estratDef}</div>
                     <div style="font-size:0.70rem;color:#9ca3af;margin-top:6px;font-style:italic;">${estratRefs}</div>
-                    <div style="font-size:0.68rem;color:#9ca3af;margin-top:4px;">Inferida de B1-D01, B1-D02, B2-D01, B3-D01, B3-D02, B4-D01, B6-D01, B7-D02 · de Freitas Netto et al. (2020); Parguel et al. (2015)</div>
+                    <div style="font-size:0.68rem;color:#9ca3af;margin-top:4px;">Determinada mediante el cruce de reglas sobre B1-D01, B1-D02, B2-D01, B3-D01, B3-D02, B4-D01, B6-D01, B7-D02 · de Freitas Netto et al. (2020); Parguel et al. (2015)</div>
                 </div>
             </div>
         </div>` : ''}
@@ -2392,6 +2507,10 @@ function construirInformeHTML() {
         <div style="margin-top:16px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:8px;padding:16px 20px;text-align:center;">
             <div style="font-size:1rem;font-weight:700;color:#374151;">La pieza no superó el umbral de pertinencia (R03 = 0)</div>
             <div style="font-size:0.78rem;color:#6b7280;margin-top:4px;">No se realiza examen riguroso. Las vías R01 y R02 no se activaron.</div>
+        </div>
+        <div style="margin-top:12px;border:1px solid #d1d5db;border-radius:8px;padding:14px 20px;">
+            <div style="font-weight:700;font-size:0.82rem;color:#374151;margin-bottom:6px;">Síntesis de hallazgos</div>
+            ${sintesisHTML}
         </div>
         `}
 
@@ -2663,7 +2782,7 @@ La puntuación total (0-100) se calcula sumando los pesos de TODOS los criterios
         if (msg) msg.textContent = intento>1 ? `Reintentando... (${intento}/${max})` : 'Analizando imagen...';
         const response = await fetch(API_URL, {
             method: 'POST', headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({...payload, generationConfig:{temperature:0.1}})
+            body: JSON.stringify({...payload, generationConfig:{temperature:0.1, responseMimeType:'application/json'}})
         });
         if ((response.status===503||response.status===429||response.status===504) && intento<max) {
             const wait = intento*10000;
@@ -2683,10 +2802,7 @@ La puntuación total (0-100) se calcula sumando los pesos de TODOS los criterios
         const result = await response.json();
         let text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) {
-            text = text.replace(/```json/g,'').replace(/```/g,'').trim();
-            const fb=text.indexOf('{'), lb=text.lastIndexOf('}');
-            if (fb!==-1&&lb!==-1) text=text.substring(fb,lb+1);
-            analysisData = JSON.parse(text);
+            analysisData = parseJSONRobusto(text);
             displayResults();
         } else if (result.error) {
             throw new Error('Error de Gemini: ' + (result.error.message||JSON.stringify(result.error)));
